@@ -9,7 +9,7 @@ Free, offline command-line tools for automotive engineers. This repository holds
 
 Both tools run fully offline and send no usage data. Everything in this repository (DBC, logs, examples, test data) is synthetic.
 
-> **Status:** first alpha release, `0.1.0`. Interfaces may still change. See [ROADMAP.md](ROADMAP.md) and [docs/STATUS.md](docs/STATUS.md).
+> **Status:** first alpha release, `0.1.0`, on [PyPI](https://pypi.org/project/carvach-log-analyser/). Interfaces may still change. Feedback and issues are welcome. See [ROADMAP.md](ROADMAP.md) and [docs/STATUS.md](docs/STATUS.md).
 
 ## Quick start (5 minutes)
 

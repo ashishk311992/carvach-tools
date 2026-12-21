@@ -2,6 +2,11 @@
 
 Newest entry first. Each session adds an entry: date, what was done, what is next, blockers, and open questions for Ashish.
 
+## 2026-12-21 (evening): repository public
+
+* Ashish made the repository public. Before that, the tree and full git history were scanned for client and project names and VINs: none found. Private vulnerability reporting is on; description and topics are set.
+* Hosted CI still does not run: GitHub reports the ashishk311992 account as locked due to a billing issue. Options: resolve billing, or move the repository to a free organisation with its own (empty) billing.
+
 ## 2026-12-21 (evening): 0.1.0 published to PyPI
 
 * `carvach-synthdata` 0.1.0 and `carvach-log-analyser` 0.1.0 are on PyPI (https://pypi.org/project/carvach-synthdata/, https://pypi.org/project/carvach-log-analyser/). Uploaded from Ashish's Mac with twine and an account-wide API token; the files are byte-identical to the builds tested on Linux and macOS. A clean `pip install` from PyPI runs the quick start.

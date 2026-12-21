@@ -10,11 +10,11 @@ The Log Analyser CLI and the Synthetic Vehicle Data generator, both Apache 2.0, 
 
 | Milestone | Scope | Status |
 |---|---|---|
-| **M0 Setup** | Repository scaffold, licence and NOTICE, CLAUDE.md, docs skeleton, CI, issue and PR templates | 🟡 built in the first session, awaiting review and merge |
-| **M1 Synthetic data v0.1** | Scenarios and seeds, 4W/3W/2W presets, Indian driving patterns, physics consistency checks, six labelled fault types, Parquet, CSV, VSS JSON, candump and ASC CAN logs with the demo DBC, DLT logs | 🟡 first version built, awaiting review |
-| **M2 Analyser ingest and summary** | DLT, candump, ASC, BLF, TRC, MF4 and text inputs; DBC decoding; one event table; `summary` | 🟡 first version built (MF4 untested), awaiting review |
-| **M3 Analyser clusters, diff and report** | Findings and rules, template-mined failure clusters, run diff, self-contained HTML report | 🟡 first version built, awaiting review |
-| **M4 Release candidate** | Docs complete, examples run end to end, release checklist signed off by Ashish before anything goes public | ⬜ |
+| **M0 Setup** | Repository scaffold, licence and NOTICE, CLAUDE.md, docs skeleton, CI, issue and PR templates | ✅ merged 2026-12-21 (hosted CI blocked by a GitHub billing lock; checks run locally) |
+| **M1 Synthetic data v0.1** | Scenarios and seeds, 4W/3W/2W presets, Indian driving patterns, physics consistency checks, six labelled fault types, Parquet, CSV, VSS JSON, candump and ASC CAN logs with the demo DBC, DLT logs | ✅ released in 0.1.0 |
+| **M2 Analyser ingest and summary** | DLT, candump, ASC, BLF, TRC, MF4 and text inputs; DBC decoding; one event table; `summary` | ✅ released in 0.1.0 (MF4 input untested) |
+| **M3 Analyser clusters, diff and report** | Findings and rules, template-mined failure clusters, run diff, self-contained HTML report | ✅ released in 0.1.0 |
+| **M4 Release** | Docs complete, examples run end to end, release checklist signed off by Ashish before anything goes public | 🟡 0.1.0 on PyPI and repository public (2026-12-21); open: Windows tests, hosted CI, CLA legal review, DLT viewer and MF4 checks |
 
 Next steps inside Q1 are tracked in [docs/STATUS.md](docs/STATUS.md).
 

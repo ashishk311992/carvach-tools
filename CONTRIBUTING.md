@@ -13,7 +13,7 @@ Thank you for helping improve the CarVach open-source tools. This guide covers s
 ## Setup
 
 ```bash
-git clone <repository> && cd carvach-tools
+git clone https://github.com/ashishk311992/carvach-tools && cd carvach-tools
 uv sync --all-packages --group dev
 uv run pytest
 ```
