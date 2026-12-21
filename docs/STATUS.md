@@ -2,6 +2,12 @@
 
 Newest entry first. Each session adds an entry: date, what was done, what is next, blockers, and open questions for Ashish.
 
+## 2026-12-21 (evening): 0.1.0 published to PyPI
+
+* `carvach-synthdata` 0.1.0 and `carvach-log-analyser` 0.1.0 are on PyPI (https://pypi.org/project/carvach-synthdata/, https://pypi.org/project/carvach-log-analyser/). Uploaded from Ashish's Mac with twine and an account-wide API token; the files are byte-identical to the builds tested on Linux and macOS. A clean `pip install` from PyPI runs the quick start.
+* The repository moved to `ashishk311992/carvach-tools`. GitHub Actions does not start on that account either (`startup_failure` even for a one-line workflow); cause not yet known. Checks run with `scripts/ci_local.sh` on Linux and macOS pass; Windows is still untested.
+* Next: revoke the account-wide PyPI token and create project-scoped tokens (or set up trusted publishing once Actions works); resolve Actions on the new account or add a self-hosted runner; then the earlier list below.
+
 ## 2026-12-21 (later): decisions applied, 0.1.0 release
 
 ### Decisions from Ashish

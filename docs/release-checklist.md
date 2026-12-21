@@ -28,4 +28,5 @@ Nothing on this list happens without Ashish's explicit yes. Tick each item in th
 
 - [x] Version set (0.1.0), CHANGELOG section dated.
 - [x] Package names checked on PyPI (both free on 2026-12-21).
-- [ ] Repository visibility, PyPI publishing and any announcement each approved separately by Ashish.
+- [x] PyPI publishing approved by Ashish; 0.1.0 published 2026-12-21.
+- [ ] Repository visibility and any announcement each approved separately by Ashish.
