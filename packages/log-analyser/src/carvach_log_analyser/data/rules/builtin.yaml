@@ -1,0 +1,61 @@
+# Built-in rules: generic patterns that make sense for any head-unit or ECU log.
+# These run unless --no-builtin is given. Add your own with --rules FILE.
+#
+# Rule types:
+#   log_pattern      regex on the message of log events (DLT and text). Named groups
+#                    can be used in the title, e.g. "{what}".
+#   signal_threshold DBC signal compared with a value (CAN rows). Consecutive hits
+#                    closer than merge_gap_s are merged into one finding.
+#   signal_spread    difference of two signals (signal minus "minus") compared with
+#                    a value, e.g. max minus min cell voltage. Merged like thresholds.
+#   signal_event     every CAN frame that carries the signal with a non-zero value.
+#                    format: dtc renders 24-bit DTC values as e.g. P0562.
+rules:
+  - id: process-crash
+    type: log_pattern
+    pattern: '(?i)(exited on signal \d+|segmentation fault|SIGSEGV|SIGABRT|core dumped|fatal exception)'
+    category: crash
+    severity: critical
+    title: Process crash
+  - id: watchdog
+    type: log_pattern
+    pattern: '(?i)watchdog'
+    category: watchdog
+    severity: error
+    title: Watchdog action
+  - id: timeout
+    type: log_pattern
+    pattern: '(?i)\btime(d)?[ -]?out\b'
+    category: timeout
+    severity: warning
+    title: Timeout
+  - id: bus-silent
+    type: log_pattern
+    pattern: '(?i)(no frames received|bus[- ]?off)'
+    category: can_bus
+    severity: error
+    title: CAN bus problem reported
+  - id: out-of-memory
+    type: log_pattern
+    pattern: '(?i)(out of memory|\bOOM\b|lowmemorykiller|cannot allocate memory)'
+    category: memory
+    severity: error
+    title: Out of memory
+  - id: dtc-in-log
+    type: log_pattern
+    pattern: '\bDTC\s+(?P<code>[PCBU][0-3][0-9A-F]{3})\b'
+    category: dtc
+    severity: error
+    title: 'DTC {code} reported'
+  - id: telltale-on
+    type: log_pattern
+    pattern: 'Telltale ON: (?P<what>.+)'
+    category: telltale
+    severity: warning
+    title: 'Telltale on: {what}'
+  - id: low-supply-voltage
+    type: log_pattern
+    pattern: '(?i)(low|under)[ -]?(supply )?voltage'
+    category: power
+    severity: warning
+    title: Low supply voltage reported
