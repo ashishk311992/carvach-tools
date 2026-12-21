@@ -7,7 +7,8 @@ Thank you for helping improve the CarVach open-source tools. This guide covers s
 * **No real vehicle data.** Do not add, attach or paste real logs, DBC/ARXML files, VINs, locations or anything under an NDA, in code, tests, issues or pull requests. Use `cvsynth` to generate data, or write a small fixture by hand.
 * **Offline.** The tools must not make network calls or collect usage data.
 * **Licence.** Contributions are made under the Apache License 2.0. Every source file starts with the licence header shown in [CLAUDE.md](CLAUDE.md). New dependencies should be MIT, BSD or Apache 2.0; open an issue first for anything else.
-* **Contributor licence agreement.** A CLA will be required before outside contributions are accepted (it lets CarVach keep offering paid editions of code that outsiders contribute to). Until it is published, outside pull requests cannot be merged.
+* **Contributor licence agreement.** Before your first pull request can be merged, sign the [CarVach CLA](CLA.md) by replying to the bot on the pull request. You keep your copyright; the CLA lets CarVach (a brand of Yaanpedia Technology Private Limited) include contributions in its paid editions. See [ADR 0010](docs/adr/0010-contributor-licence-agreement.md).
+* **Code of conduct.** Everyone taking part follows the [Contributor Covenant](CODE_OF_CONDUCT.md).
 
 ## Setup
 

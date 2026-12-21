@@ -7,6 +7,6 @@ CAN logs encoded with a demo DBC, and DLT head-unit logs. Everything here is
 synthetic; nothing is derived from a real vehicle.
 """
 
-__version__ = "0.1.0.dev0"
+__version__ = "0.1.0"
 
 __all__ = ["__version__"]

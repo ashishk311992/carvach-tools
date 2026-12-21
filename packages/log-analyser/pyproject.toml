@@ -10,7 +10,8 @@ readme = "README.md"
 requires-python = ">=3.11"
 license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE"]
-authors = [{ name = "CarVach" }]
+authors = [{ name = "CarVach (Yaanpedia Technology Private Limited)" }]
+maintainers = [{ name = "CarVach" }]
 keywords = ["automotive", "dlt", "can", "dbc", "log-analysis", "head-unit", "log-clustering"]
 classifiers = [
     "Development Status :: 3 - Alpha",
@@ -43,3 +44,6 @@ path = "src/carvach_log_analyser/__init__.py"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/carvach_log_analyser"]
+
+[project.urls]
+Homepage = "https://carvach.com"

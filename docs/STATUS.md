@@ -2,6 +2,25 @@
 
 Newest entry first. Each session adds an entry: date, what was done, what is next, blockers, and open questions for Ashish.
 
+## 2026-12-21 (later): decisions applied, 0.1.0 release
+
+### Decisions from Ashish
+
+* Monorepo: Claude's call. Kept one repository with two packages; [ADR 0001](adr/0001-monorepo.md) accepted.
+* Copyright: headers keep "CarVach"; NOTICE states that CarVach is a brand of Yaanpedia Technology Private Limited, the legal owner.
+* Code of conduct: Contributor Covenant 2.1 adopted.
+* CLA: Claude's call. Own short CLA modelled on the Apache ICLA/CCLA, collected with the CLA Assistant Lite action ([ADR 0010](adr/0010-contributor-licence-agreement.md)).
+* PyPI: Ashish approved publishing. Version set to 0.1.0 (alpha) for both packages.
+* GitHub repository: Ashish asked Claude to set it up. This session cannot create repositories directly, so it is offered to Ashish to create (private) in the Claude app; the branch is pushed and a draft PR opened once it exists.
+
+### Next
+
+1. Push `claude/first-tools` to the new private repository, open the draft PR, confirm CI is green (first run of the Windows job).
+2. Add the `CARVACH_BLOCKED_TERMS` secret, enable private vulnerability reporting, and set up PyPI trusted publishing for future releases instead of API tokens.
+3. Have a lawyer review CLA.md before the first outside pull request.
+4. Set up the contact address on carvach.com that CODE_OF_CONDUCT.md and SECURITY.md point to (for example a conduct@ and security@ alias).
+5. Remaining M3/M4 checks: MF4 ingest, generated DLT files in a third-party viewer, 50-vehicle performance run.
+
 ## 2026-12-21: first build (milestones M0 to M2, most of M3)
 
 ### Done
@@ -25,7 +44,7 @@ Newest entry first. Each session adds an entry: date, what was done, what is nex
 
 * **No GitHub remote yet.** The account or organisation is not confirmed and this session's GitHub token did not authenticate, so the work is committed on a local branch only and no PR could be opened.
 
-### Open questions for Ashish
+### Open questions for Ashish (answered in the entry above)
 
 1. **Monorepo or two repositories?** The brief said two; this build uses one repository with two packages ([ADR 0001](adr/0001-monorepo.md), status Proposed).
 2. **GitHub account or organisation** for the private repository.

@@ -1,6 +1,6 @@
 # 0001. One repository with two packages
 
-* Status: **Proposed** (needs Ashish's decision)
+* Status: Accepted (Ashish delegated the decision, 2026-12-21)
 * Date: 2026-12-21
 
 ## Context

@@ -4,16 +4,13 @@ This walk-through takes about five minutes. You need Python 3.11 or later. No ne
 
 ## Install
 
-Packages are not published yet, so install from a checkout:
-
 ```bash
-git clone <repository> carvach-tools && cd carvach-tools
 python -m venv .venv && . .venv/bin/activate      # Windows: .venv\Scripts\activate
-pip install -e packages/synthdata -e packages/log-analyser
+pip install carvach-synthdata carvach-log-analyser
 cvsynth --version && cvlog --version
 ```
 
-For MF4 (ASAM MDF) CAN logs also install the optional extra: `pip install -e "packages/log-analyser[mf4]"`.
+For MF4 (ASAM MDF) CAN logs also install the optional extra: `pip install "carvach-log-analyser[mf4]"`. To work on the code, install from a checkout with `pip install -e packages/synthdata -e packages/log-analyser`.
 
 ## 1. Make a scenario
 

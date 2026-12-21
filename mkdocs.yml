@@ -1,6 +1,6 @@
 site_name: CarVach open-source automotive tools
 site_description: Synthetic vehicle data and log analysis tools for automotive engineers
-copyright: Copyright 2026 CarVach. Apache License 2.0.
+copyright: Copyright 2026 CarVach, a brand of Yaanpedia Technology Private Limited. Apache License 2.0.
 docs_dir: docs
 strict: true
 theme:

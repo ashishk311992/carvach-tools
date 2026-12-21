@@ -8,7 +8,7 @@ CarVach's open-source automotive tools, phase 1: `cvsynth` (Synthetic Vehicle Da
 
 ## Ground rules (non-negotiable)
 
-1. **Private until approved.** The repository stays private. Never make it public, publish a package (PyPI or anywhere else), create a release, or post about it (GitHub Discussions, social media, forums, Hugging Face) without Ashish's explicit yes in the conversation.
+1. **Ask before anything outward-facing.** Ashish approved publishing version 0.1.0 of both packages to PyPI on 2026-12-21. Every later release, making the repository public, and any post about it (GitHub Discussions, social media, forums, Hugging Face) still needs Ashish's explicit yes in the conversation.
 2. **Ashish merges.** Work on a branch and open a **draft** pull request. Never push to `main`. Never merge.
 3. **Clean-room.** Never open, copy from or refer to any existing CarVach, customer or OEM repository, code, signal names, DBC files or logs. Write everything fresh. If you need real-world behaviour, describe what you need and ask Ashish for a description, never files.
 4. **Never name a customer.** If context needs it, say "a leading OEM".
@@ -23,6 +23,8 @@ CarVach's open-source automotive tools, phase 1: `cvsynth` (Synthetic Vehicle Da
 # Copyright 2026 CarVach
 # SPDX-License-Identifier: Apache-2.0
 ```
+
+CarVach is a brand of Yaanpedia Technology Private Limited, the legal copyright owner; NOTICE says so. Keep "CarVach" in headers.
 
 `python scripts/check_headers.py --fix` adds it to tracked files that lack it.
 

@@ -9,17 +9,16 @@ Free, offline command-line tools for automotive engineers. This repository holds
 
 Both tools run fully offline and send no usage data. Everything in this repository (DBC, logs, examples, test data) is synthetic.
 
-> **Status:** pre-release (`0.1.0.dev0`). The repository is private until the release checklist in [docs/release-checklist.md](docs/release-checklist.md) is signed off. See [ROADMAP.md](ROADMAP.md) and [docs/STATUS.md](docs/STATUS.md).
+> **Status:** first alpha release, `0.1.0`. Interfaces may still change. See [ROADMAP.md](ROADMAP.md) and [docs/STATUS.md](docs/STATUS.md).
 
 ## Quick start (5 minutes)
 
 You need Python 3.11 or later.
 
 ```bash
-# 1. Install both tools from a checkout (packages are not published yet)
-git clone <this repository> carvach-tools && cd carvach-tools
+# 1. Install both tools
 python -m venv .venv && . .venv/bin/activate        # Windows: .venv\Scripts\activate
-pip install -e packages/synthdata -e packages/log-analyser
+pip install carvach-synthdata carvach-log-analyser
 
 # 2. Generate a small synthetic fleet with injected faults
 cvsynth new-scenario city-ev --out scenarios/city.yaml
@@ -36,7 +35,7 @@ cvlog report events.parquet --rules demo-dbc --out report.html
 
 Open `report.html` in a browser. Then compare what the analyser found with the ground truth in `data/labels.csv` and `data/fault_events.csv`.
 
-With [uv](https://docs.astral.sh/uv/) instead of pip: `uv sync --all-packages` then prefix commands with `uv run`.
+To work from a checkout instead: `pip install -e packages/synthdata -e packages/log-analyser`, or with [uv](https://docs.astral.sh/uv/) `uv sync --all-packages` and prefix commands with `uv run`.
 
 ## What you get
 
