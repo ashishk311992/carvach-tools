@@ -39,7 +39,7 @@ def main() -> int:
             path.write_text(HEADER + text, encoding="utf-8")
         else:
             bad.append(str(path.relative_to(ROOT)))
-    for pkg in sorted((ROOT / "packages").iterdir()):
+    for pkg in sorted(p.parent for p in (ROOT / "packages").glob("*/pyproject.toml")):
         for name in ("LICENSE", "NOTICE"):
             copy = pkg / name
             if not copy.exists() or copy.read_bytes() != (ROOT / name).read_bytes():
