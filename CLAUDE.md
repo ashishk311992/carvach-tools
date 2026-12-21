@@ -41,7 +41,7 @@ uv run python scripts/gen_cli_docs.py     # regenerate docs/reference after chan
 uv run mkdocs build --strict              # docs site
 ```
 
-CI runs all of these on every pull request: see `.github/workflows/ci.yml`.
+CI runs all of these on every pull request: see `.github/workflows/ci.yml`. `scripts/ci_local.sh` runs the same checks locally (all Python versions, docs, wheel smoke test, secret and confidential scans) when GitHub Actions is unavailable.
 
 ## Conventions
 

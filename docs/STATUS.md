@@ -13,6 +13,10 @@ Newest entry first. Each session adds an entry: date, what was done, what is nex
 * PyPI: Ashish approved publishing. Version set to 0.1.0 (alpha) for both packages. Direct upload from the Claude session is not possible (its network proxy cannot carry a PyPI credential), so publishing goes through the trusted-publishing workflow `.github/workflows/publish.yml` ([Releasing](releasing.md)). Built and checked locally; not yet on PyPI.
 * GitHub repository: Ashish asked Claude to set it up. This session cannot create repositories directly, so it is offered to Ashish to create (private) in the Claude app; the branch is pushed and a draft PR opened once it exists.
 
+### CI on GitHub
+
+GitHub refused to start the Actions jobs on PR #1 because of an account billing problem. The same checks pass when run with `scripts/ci_local.sh` in the Claude session (Linux, Python 3.11 to 3.13); Windows has not been run anywhere.
+
 ### Next
 
 1. Push `claude/first-tools` to the new private repository, open the draft PR, confirm CI is green (first run of the Windows job).

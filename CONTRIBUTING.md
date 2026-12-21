@@ -33,6 +33,7 @@ Without uv: create a virtual environment, then `pip install -e packages/synthdat
    uv run python scripts/gen_cli_docs.py --check
    uv run mkdocs build --strict
    ```
+   Or run everything CI runs, including all Python versions: `scripts/ci_local.sh`.
 4. Update the docs that describe the change, add a line under **Unreleased** in [CHANGELOG.md](CHANGELOG.md), and record significant design decisions as an ADR in [docs/adr](docs/adr/README.md).
 5. Open a pull request using the template. A maintainer reviews and merges.
 
