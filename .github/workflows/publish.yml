@@ -1,0 +1,56 @@
+# Copyright 2026 CarVach
+# SPDX-License-Identifier: Apache-2.0
+#
+# Publishes both packages to PyPI with trusted publishing (no API tokens).
+# Runs only when started by hand (Actions > Publish to PyPI > Run workflow) and
+# only after the "pypi" environment's reviewers approve. Every release needs
+# Ashish's yes; see docs/releasing.md.
+name: Publish to PyPI
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_version:
+        description: Version being released (must match both packages, e.g. 0.1.0)
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.11"
+      - name: Check the version matches
+        env:
+          WANT: ${{ inputs.confirm_version }}
+        run: |
+          for f in packages/synthdata/src/carvach_synthdata/__init__.py packages/log-analyser/src/carvach_log_analyser/__init__.py; do
+            grep -q "__version__ = \"$WANT\"" "$f" || { echo "$f is not at version $WANT"; exit 1; }
+          done
+      - run: uv sync --all-packages --group dev --frozen
+      - run: uv run pytest -q
+      - run: uv build --all-packages --out-dir dist
+      - run: uvx twine check --strict dist/*
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1

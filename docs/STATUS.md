@@ -10,16 +10,17 @@ Newest entry first. Each session adds an entry: date, what was done, what is nex
 * Copyright: headers keep "CarVach"; NOTICE states that CarVach is a brand of Yaanpedia Technology Private Limited, the legal owner.
 * Code of conduct: Contributor Covenant 2.1 adopted.
 * CLA: Claude's call. Own short CLA modelled on the Apache ICLA/CCLA, collected with the CLA Assistant Lite action ([ADR 0010](adr/0010-contributor-licence-agreement.md)).
-* PyPI: Ashish approved publishing. Version set to 0.1.0 (alpha) for both packages.
+* PyPI: Ashish approved publishing. Version set to 0.1.0 (alpha) for both packages. Direct upload from the Claude session is not possible (its network proxy cannot carry a PyPI credential), so publishing goes through the trusted-publishing workflow `.github/workflows/publish.yml` ([Releasing](releasing.md)). Built and checked locally; not yet on PyPI.
 * GitHub repository: Ashish asked Claude to set it up. This session cannot create repositories directly, so it is offered to Ashish to create (private) in the Claude app; the branch is pushed and a draft PR opened once it exists.
 
 ### Next
 
 1. Push `claude/first-tools` to the new private repository, open the draft PR, confirm CI is green (first run of the Windows job).
-2. Add the `CARVACH_BLOCKED_TERMS` secret, enable private vulnerability reporting, and set up PyPI trusted publishing for future releases instead of API tokens.
-3. Have a lawyer review CLA.md before the first outside pull request.
-4. Set up the contact address on carvach.com that CODE_OF_CONDUCT.md and SECURITY.md point to (for example a conduct@ and security@ alias).
-5. Remaining M3/M4 checks: MF4 ingest, generated DLT files in a third-party viewer, 50-vehicle performance run.
+2. Ashish: add the two PyPI pending publishers and the `pypi` GitHub environment ([Releasing](releasing.md)), merge the PR, run **Publish to PyPI** with version 0.1.0.
+3. Add the `CARVACH_BLOCKED_TERMS` secret and enable private vulnerability reporting.
+4. Have a lawyer review CLA.md before the first outside pull request.
+5. Set up the contact address on carvach.com that CODE_OF_CONDUCT.md and SECURITY.md point to (for example a conduct@ and security@ alias).
+6. Remaining M3/M4 checks: MF4 ingest, generated DLT files in a third-party viewer, 50-vehicle performance run.
 
 ## 2026-12-21: first build (milestones M0 to M2, most of M3)
 

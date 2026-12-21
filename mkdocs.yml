@@ -44,6 +44,7 @@ nav:
       - Roadmap: roadmap.md
       - Status: STATUS.md
       - Release checklist: release-checklist.md
+      - Releasing: releasing.md
       - Changelog: changelog.md
       - Contributing: contributing.md
       - Dependencies: dependencies.md
