@@ -1,0 +1,39 @@
+# Example signal rules for the demo DBC that ships with carvach-synthdata.
+# Use with:  cvlog findings events.parquet --rules demo-dbc
+# Copy and adapt for your own DBC: rules refer to signals by DBC name.
+rules:
+  - id: lv-low
+    type: signal_threshold
+    signal: LvBatteryVoltage
+    op: "<"
+    value: 12.0
+    merge_gap_s: 5
+    category: power
+    severity: warning
+    title: 12 V battery voltage below 12.0 V
+  - id: cell-spread
+    type: signal_spread
+    signal: CellVoltageMax
+    minus: CellVoltageMin
+    op: ">"
+    value: 0.06
+    merge_gap_s: 60
+    category: battery
+    severity: warning
+    title: Cell voltage spread above 60 mV
+  - id: cell-overtemp
+    type: signal_threshold
+    signal: CellTempMax
+    op: ">"
+    value: 55
+    merge_gap_s: 30
+    category: battery
+    severity: error
+    title: Cell temperature above 55 degC
+  - id: dtc-on-can
+    type: signal_event
+    signal: DtcCode
+    format: dtc
+    category: dtc
+    severity: error
+    title: 'DTC {value} reported on CAN'

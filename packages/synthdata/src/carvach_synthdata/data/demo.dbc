@@ -1,0 +1,77 @@
+VERSION "carvach-demo-1.0"
+
+NS_ :
+	CM_
+	BA_DEF_
+	BA_
+	VAL_
+	BA_DEF_DEF_
+
+BS_:
+
+BU_: VCU ABS MCU BMS PWR IC DIAG HU
+
+BO_ 257 VCU_VehicleStatus: 8 VCU
+ SG_ VehicleSpeed : 0|16@1+ (0.01,0) [0|250] "km/h" HU,ABS
+ SG_ AccelPedalPos : 16|8@1+ (0.4,0) [0|100] "%" MCU
+ SG_ BrakePedalPos : 24|8@1+ (0.4,0) [0|100] "%" ABS
+ SG_ VehicleMode : 32|4@1+ (1,0) [0|3] "" HU
+ SG_ AliveCounter : 36|4@1+ (1,0) [0|15] "" HU
+
+BO_ 258 ABS_WheelSpeeds: 8 ABS
+ SG_ WheelSpeedFL : 0|16@1+ (0.01,0) [0|300] "km/h" VCU
+ SG_ WheelSpeedFR : 16|16@1+ (0.01,0) [0|300] "km/h" VCU
+ SG_ WheelSpeedRL : 32|16@1+ (0.01,0) [0|300] "km/h" VCU
+ SG_ WheelSpeedRR : 48|16@1+ (0.01,0) [0|300] "km/h" VCU
+
+BO_ 513 MCU_MotorStatus: 8 MCU
+ SG_ MotorTorque : 0|16@1- (0.1,0) [-1000|1000] "Nm" VCU
+ SG_ MotorSpeed : 16|16@1- (1,0) [-15000|15000] "rpm" VCU
+ SG_ MotorTemp : 32|8@1+ (1,-40) [-40|200] "degC" VCU
+
+BO_ 769 BMS_PackStatus: 8 BMS
+ SG_ PackVoltage : 0|16@1+ (0.1,0) [0|1000] "V" VCU
+ SG_ PackCurrent : 16|16@1- (0.1,0) [-1000|1000] "A" VCU
+ SG_ StateOfCharge : 32|16@1+ (0.01,0) [0|100] "%" VCU,HU
+
+BO_ 770 BMS_CellStatus: 8 BMS
+ SG_ CellVoltageMin : 0|16@1+ (0.001,0) [0|5] "V" VCU
+ SG_ CellVoltageMax : 16|16@1+ (0.001,0) [0|5] "V" VCU
+ SG_ CellTempAvg : 32|8@1+ (1,-40) [-40|125] "degC" VCU
+ SG_ CellTempMax : 40|8@1+ (1,-40) [-40|125] "degC" VCU
+
+BO_ 1025 PWR_LvStatus: 8 PWR
+ SG_ LvBatteryVoltage : 0|16@1+ (0.001,0) [0|20] "V" VCU,HU
+ SG_ DcdcActive : 16|1@1+ (1,0) [0|1] "" VCU
+
+BO_ 1281 IC_Odometer: 8 IC
+ SG_ Odometer : 0|32@1+ (0.1,0) [0|1000000] "km" HU
+ SG_ AmbientTemp : 32|8@1+ (1,-40) [-40|85] "degC" HU
+
+BO_ 1537 DIAG_DtcEvent: 4 DIAG
+ SG_ DtcCode : 0|24@1+ (1,0) [0|16777215] "" HU
+ SG_ DtcStatus : 24|8@1+ (1,0) [0|255] "" HU
+
+CM_ "Demo DBC written for the CarVach open-source tools. All messages and signals are invented for illustration and do not describe any real vehicle.";
+CM_ BO_ 257 "Vehicle control unit status.";
+CM_ BO_ 258 "Wheel speeds from the brake controller. Raw value 0xFFFF marks an invalid reading.";
+CM_ BO_ 513 "Traction motor status.";
+CM_ BO_ 769 "Traction battery pack status. Positive current means discharge.";
+CM_ BO_ 770 "Traction battery cell summary.";
+CM_ BO_ 1025 "12 V low-voltage system status.";
+CM_ BO_ 1281 "Instrument cluster odometer and ambient temperature.";
+CM_ BO_ 1537 "Event-triggered diagnostic trouble code report. DtcCode packs the 2-byte DTC and a failure-type byte (0x000000 when unused).";
+BA_DEF_ BO_ "GenMsgCycleTime" INT 0 65535;
+BA_DEF_ BO_ "GenMsgSendType" STRING ;
+BA_DEF_DEF_ "GenMsgCycleTime" 0;
+BA_DEF_DEF_ "GenMsgSendType" "Cyclic";
+BA_ "GenMsgCycleTime" BO_ 257 100;
+BA_ "GenMsgCycleTime" BO_ 258 100;
+BA_ "GenMsgCycleTime" BO_ 513 100;
+BA_ "GenMsgCycleTime" BO_ 769 100;
+BA_ "GenMsgCycleTime" BO_ 770 1000;
+BA_ "GenMsgCycleTime" BO_ 1025 1000;
+BA_ "GenMsgCycleTime" BO_ 1281 1000;
+BA_ "GenMsgSendType" BO_ 1537 "Event";
+VAL_ 257 VehicleMode 0 "Off" 1 "Ready" 2 "Drive" 3 "Charge" ;
+VAL_ 1025 DcdcActive 0 "Inactive" 1 "Active" ;

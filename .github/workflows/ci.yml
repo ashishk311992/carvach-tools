@@ -1,0 +1,117 @@
+# Copyright 2026 CarVach
+# SPDX-License-Identifier: Apache-2.0
+#
+# Checks only. This workflow never publishes packages, creates releases or
+# changes repository visibility.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  UV_FROZEN: "1"
+  NO_MKDOCS_2_WARNING: "1"
+
+jobs:
+  lint:
+    name: Lint, types, headers
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.11"
+      - run: uv sync --all-packages --group dev
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run mypy
+      - run: uv run python scripts/check_headers.py
+      - name: CLI reference is up to date
+        run: uv run python scripts/gen_cli_docs.py --check
+
+  test:
+    name: Tests (${{ matrix.os }}, Python ${{ matrix.python }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest]
+        python: ["3.11", "3.12", "3.13"]
+        include:
+          - os: windows-latest
+            python: "3.12"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: uv sync --all-packages --group dev
+      - run: uv run pytest --cov --cov-report=term-missing --cov-fail-under=80
+
+  docs:
+    name: Docs build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.11"
+      - run: uv sync --all-packages --group dev
+      - run: uv run mkdocs build --strict
+
+  build:
+    name: Build packages (not published)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.11"
+      - run: uv build --all-packages --out-dir dist
+      - name: Install wheels in a clean environment and run the quick start
+        run: |
+          uv venv /tmp/wheeltest
+          uv pip install --python /tmp/wheeltest dist/*.whl
+          cd "$RUNNER_TEMP"
+          /tmp/wheeltest/bin/cvsynth new-scenario city-ev --out city.yaml
+          /tmp/wheeltest/bin/cvsynth generate city.yaml --seed 1 --vehicles 2 --days 1 --out data
+          /tmp/wheeltest/bin/cvsynth validate data
+          /tmp/wheeltest/bin/cvlog ingest data/can data/dlt --dbc data/demo.dbc --out events.parquet
+          /tmp/wheeltest/bin/cvlog report events.parquet --rules demo-dbc --out report.html
+
+  secrets:
+    name: Secret scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: gitleaks (MIT-licensed binary)
+        env:
+          GITLEAKS_VERSION: "8.21.2"
+        run: |
+          curl -sSfL "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" | tar -xz gitleaks
+          ./gitleaks git --redact --no-banner --exit-code 1 .
+
+  confidential:
+    name: Confidential-term scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Scan for blocked terms (list kept in a repository secret)
+        env:
+          CARVACH_BLOCKED_TERMS: ${{ secrets.CARVACH_BLOCKED_TERMS }}
+        run: python scripts/check_confidential.py

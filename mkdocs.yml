@@ -1,0 +1,54 @@
+site_name: CarVach open-source automotive tools
+site_description: Synthetic vehicle data and log analysis tools for automotive engineers
+copyright: Copyright 2026 CarVach. Apache License 2.0.
+docs_dir: docs
+strict: true
+theme:
+  name: material
+  features:
+    - navigation.sections
+    - content.code.copy
+markdown_extensions:
+  - admonition
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.superfences
+  - pymdownx.tasklist
+validation:
+  links:
+    unrecognized_links: ignore
+nav:
+  - Home: index.md
+  - Getting started: getting-started.md
+  - Synthetic data:
+      - Overview: synthdata/index.md
+      - Scenarios: synthdata/scenarios.md
+      - Faults and labels: synthdata/faults.md
+      - Outputs: synthdata/outputs.md
+  - Log analyser:
+      - Overview: log-analyser/index.md
+      - Ingest: log-analyser/ingest.md
+      - Findings and rules: log-analyser/findings-and-rules.md
+      - Clusters, diff and report: log-analyser/clusters-diff-report.md
+  - Formats:
+      - Event table: formats/event-table.md
+      - Demo DBC: formats/demo-dbc.md
+      - DLT support: formats/dlt.md
+  - CLI reference:
+      - cvsynth: reference/cvsynth.md
+      - cvlog: reference/cvlog.md
+  - Project:
+      - Architecture: architecture.md
+      - Decision records: adr/README.md
+      - Roadmap: roadmap.md
+      - Status: STATUS.md
+      - Release checklist: release-checklist.md
+      - Changelog: changelog.md
+      - Contributing: contributing.md
+      - Dependencies: dependencies.md
+      - Security: security.md
+hooks:
+  - scripts/mkdocs_hooks.py
+not_in_nav: |
+  adr/0*.md

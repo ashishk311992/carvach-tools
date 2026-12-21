@@ -1,0 +1,36 @@
+# Ingest
+
+```bash
+cvlog ingest PATHS... [--dbc FILE ...] [--out events.parquet] [--year YYYY] [--tz-offset HOURS]
+```
+
+`PATHS` are files or folders; folders are searched recursively. Gzip-compressed files (`.gz`) are read directly.
+
+## Supported inputs
+
+| Input | Detected by | Notes |
+|---|---|---|
+| DLT | `.dlt`, or files starting with `DLT\x01` | storage-header files; verbose payloads decoded, non-verbose shown as hex. See [DLT support](../formats/dlt.md). |
+| candump | text file whose first line looks like `(1700000000.123456) can0 123#...` | Linux can-utils `candump -l` format |
+| Vector ASC | `.asc` | absolute time from the `date` header; local time, so use `--tz-offset` |
+| BLF, TRC, MF4 | `.blf`, `.trc`, `.mf4` | read through python-can; MF4 needs the `mf4` extra |
+| Android logcat | `MM-DD HH:MM:SS.mmm pid tid L tag: message` | `threadtime` format |
+| syslog | `Mon DD HH:MM:SS host app[pid]: message` | |
+| ISO-timestamped text | `2027-01-04T10:00:00.123Z LEVEL [tag] message` and close variants | |
+| other text | `.log`, `.txt`, `.out`, ... | one event per line, no time; level guessed from keywords such as ERROR or WARN |
+
+Files with data or document extensions (`.parquet`, `.csv`, `.json`, `.dbc`, `.yaml`, `.html`, `.md`, `.zip`) are skipped. A file that cannot be read is listed with its error; the rest are still ingested.
+
+## DBC decoding
+
+Give one or more `--dbc` files. Every CAN frame whose ID is in a DBC is decoded into the `signals` struct column, one field per signal name. Little-endian, non-multiplexed messages use a fast vectorised path; everything else goes through cantools. Signal minimum, maximum, unit and message cycle times are stored in the table metadata and used by the range and CAN-gap detectors.
+
+If two DBC files define the same CAN ID, the first file given wins.
+
+## Time
+
+All times in the table are UTC. DLT and candump carry epoch times. Text and ASC logs usually carry local time: pass `--tz-offset 5.5` (for example) to convert. Formats without a year (logcat, syslog) take it from `--year`, or else from the file's modification date.
+
+## Performance
+
+About 200,000 events per second on a laptop for candump with DBC decoding (2.3 million events in about 11 seconds in our test). Memory use grows with the number of events because the table is built in memory before writing.

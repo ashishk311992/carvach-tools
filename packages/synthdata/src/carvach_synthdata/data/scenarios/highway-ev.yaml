@@ -1,0 +1,28 @@
+# Synthetic scenario: electric cars on longer intercity runs with fast charging.
+name: highway-ev
+description: Electric cars doing longer highway trips with fast charging stops.
+start_date: 2027-01-04
+utc_offset_hours: 5.5
+vehicle:
+  preset: ev-4w
+fleet:
+  vehicles: 3
+  days: 2
+climate:
+  ambient_mean_c: 34
+  ambient_daily_swing_c: 10
+driving:
+  trips_per_day: [1, 2]
+  mix: {city: 0.2, highway: 0.8}
+  start_soc_pct: [40, 90]
+charging:
+  home_kw: 7.4
+  fast_kw: 50
+  charge_below_soc_pct: 50
+outputs:
+  formats: [parquet, candump, dlt]
+  log_vehicles: 1
+faults:
+  - type: can_loss
+    vehicles: [V0001]
+    params: {target: bus}

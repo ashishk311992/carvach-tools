@@ -1,0 +1,35 @@
+# Status and progress log
+
+Newest entry first. Each session adds an entry: date, what was done, what is next, blockers, and open questions for Ashish.
+
+## 2026-12-21: first build (milestones M0 to M2, most of M3)
+
+### Done
+
+* Repository scaffold as a uv workspace with two packages, Apache 2.0 LICENSE and NOTICE, licence headers, Ruff, mypy, pytest with coverage, MkDocs site, CI workflow, issue and PR templates.
+* **`cvsynth` 0.1.0.dev0**: scenarios and three templates, EV physics, six labelled fault types, Parquet, CSV, VSS JSON, candump, ASC and DLT output, manifest with hashes, `validate`.
+* **`cvlog` 0.1.0.dev0**: ingest for DLT, candump, ASC, BLF, TRC, MF4 and text logs with DBC decoding; `summary`, `findings` with YAML rules, `clusters`, `diff`, HTML `report`.
+* Integration test scoring `cvlog` findings against `cvsynth` labels: at least 95% recall per episode kind, no false CAN gaps, quiet on a healthy fleet.
+* Offline test: the whole workflow runs with sockets blocked.
+* Documentation: README, ARCHITECTURE, ROADMAP, CLAUDE.md, CONTRIBUTING, CHANGELOG, SECURITY, CODE_OF_CONDUCT, DEPENDENCIES, nine ADRs, user guide and generated CLI reference.
+* Checks at the end of the session: see the PR description (tests, coverage, lint, types, headers, docs build).
+
+### Next
+
+1. Ashish reviews the draft PR and the open questions below.
+2. Create the private GitHub repository under the confirmed account or organisation, push the branch, and confirm CI is green on GitHub (including the Windows job, not yet run).
+3. M3 polish: test MF4 input with the `mf4` extra; check generated DLT files in a third-party DLT viewer; a larger performance test (50 vehicles, 7 days).
+4. M4: work through [the release checklist](release-checklist.md).
+
+### Blockers
+
+* **No GitHub remote yet.** The account or organisation is not confirmed and this session's GitHub token did not authenticate, so the work is committed on a local branch only and no PR could be opened.
+
+### Open questions for Ashish
+
+1. **Monorepo or two repositories?** The brief said two; this build uses one repository with two packages ([ADR 0001](adr/0001-monorepo.md), status Proposed).
+2. **GitHub account or organisation** for the private repository.
+3. **Copyright holder name** in the headers and NOTICE: currently "CarVach". Should it be the full legal entity name?
+4. **Code of conduct**: keep the short original text, or adopt the Contributor Covenant before going public?
+5. **CLA**: which contributor licence agreement (and tool) to use before accepting outside contributions?
+6. **Package names on PyPI**: `carvach-synthdata` and `carvach-log-analyser` (not registered; nothing will be published without your yes).
