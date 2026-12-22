@@ -11,6 +11,9 @@ All notable changes to this project are recorded here. The format follows [Keep 
 - README terminal GIF and report screenshots, rendered from the real quick start by `scripts/make_readme_media.py`.
 - Documentation and a live sample report on GitHub Pages, rebuilt from `main` by the `pages.yml` workflow.
 - `datasets/ev-fleet-faults/`: scenario files, build script and dataset card for the published "Synthetic EV fleet faults" dataset.
+- Rust readers for `cvlog` (preview, `rust/cvlog-core`): candump parsing and DBC decoding in Rust, used automatically when built and installed. They give exactly the same event table as the Python readers (tested), and files are read in parallel. Set `CVLOG_PURE_PYTHON=1` to force the Python readers.
+- `cvlog ingest` no longer re-sorts tables that are already in order, and writes Parquet with Polars, which is faster and gives smaller files. Event tables written by 0.1.0 still open.
+- Fixed: unsigned 64-bit signals with the top bit set decoded as negative numbers; they now match cantools.
 - Benchmark for the dataset: two tasks (daily fault detection, early warning before the first DTC), fixed splits, a scoring script, rule and gradient-boosting baselines, and a starter notebook.
 
 ## [0.1.0] - 2026-12-21

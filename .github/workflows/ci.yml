@@ -58,6 +58,37 @@ jobs:
       - run: uv sync --all-packages --group dev
       - run: uv run pytest --cov --cov-report=term-missing --cov-fail-under=80
 
+  rust:
+    # The optional Rust readers (rust/cvlog-core). Builds them, runs the Rust tests, then the
+    # whole Python suite with the Rust readers in use, including the Rust-vs-Python parity tests.
+    name: Rust core (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+      - name: Rust checks (toolchain pinned in rust-toolchain.toml)
+        working-directory: rust/cvlog-core
+        run: |
+          cargo fmt --check
+          cargo clippy --all-targets -- -D warnings
+          cargo test
+      - run: uv sync --all-packages --group dev
+      - name: Build the Rust readers into the environment
+        working-directory: rust/cvlog-core
+        env:
+          VIRTUAL_ENV: ${{ github.workspace }}/.venv
+        run: uvx maturin develop --release --uv
+      - name: Python tests with the Rust readers
+        run: |
+          uv run python -c "import carvach_log_core; print('carvach_log_core', carvach_log_core.__version__)"
+          uv run pytest -q
+
   docs:
     name: Docs build
     runs-on: ubuntu-latest
