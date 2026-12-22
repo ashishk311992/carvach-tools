@@ -6,12 +6,15 @@ from __future__ import annotations
 
 import datetime as dt
 import gzip
+import importlib
 import io
 import os
 from collections import defaultdict
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
+from types import ModuleType
 from typing import Any, TextIO
 
 import numpy as np
@@ -106,6 +109,64 @@ def discover(paths: Iterable[str | Path]) -> tuple[Path, list[Path]]:
     return root, files
 
 
+def rust_core() -> ModuleType | None:
+    """The Rust readers (``carvach-log-core``) if installed, unless ``CVLOG_PURE_PYTHON`` is set."""
+    if os.environ.get("CVLOG_PURE_PYTHON"):
+        return None
+    try:
+        return importlib.import_module("carvach_log_core")
+    except ImportError:
+        return None
+
+
+def _dlt_rows_core(core: ModuleType, path: Path, rel: str, threads: int) -> pl.DataFrame:
+    """DLT through the Rust reader: same table as the Python reader gives, much faster."""
+    batches = [pl.from_arrow(b) for b in core.read_dlt(str(path), threads)]
+    df = pl.concat([b for b in batches if isinstance(b, pl.DataFrame)], rechunk=False) if batches else None
+    if df is None or df.height == 0:
+        return empty_events()
+    return df.select(
+        "ts",
+        pl.lit(rel).alias("source_file"),
+        "record",
+        pl.lit("dlt").alias("source_type"),
+        "ecu",
+        "app",
+        "context",
+        "level",
+        "message",
+        pl.lit(None, dtype=pl.Int64).alias("can_id"),
+    )
+
+
+def _candump_rows_core(core: ModuleType, path: Path, rel: str, dbc: DbcSet) -> pl.DataFrame:
+    """candump through the Rust reader: same table as ``_frame_rows`` gives, much faster."""
+    layouts, fallback_ids = dbc.core_layouts()
+    df = pl.from_arrow(core.read_candump(str(path), layouts or None))
+    assert isinstance(df, pl.DataFrame)
+    if df.height == 0:
+        return empty_events()
+    ids = df["can_id"].unique().to_list()
+    names = {fid: dbc.message_name(int(fid)) or f"0x{fid:X}" for fid in ids}
+    df = df.with_columns(
+        pl.lit(rel).alias("source_file"),
+        pl.lit("can").alias("source_type"),
+        pl.lit("data").alias("level"),
+        pl.col("can_id").replace_strict(names, return_dtype=pl.String).alias("app"),
+    )
+    # Multiplexed messages and float signals are decoded by cantools, as before.
+    for fid in (int(f) for f in ids if f in fallback_ids):
+        idx = df.select(pl.arg_where(pl.col("can_id") == fid)).to_series().to_numpy()
+        payloads = [bytes.fromhex(h) for h in df["message"].gather(idx).to_list()]
+        for name, values in dbc.decode_many(fid, payloads).items():
+            col = SIG_PREFIX + name
+            full = np.full(df.height, np.nan)
+            full[idx] = values
+            series = pl.Series(col, full).fill_nan(None)
+            df = df.with_columns(pl.coalesce(pl.col(col), series).alias(col) if col in df.columns else series)
+    return df
+
+
 def _frame_rows(frames: list[CanFrame], rel: str, dbc: DbcSet) -> pl.DataFrame:
     n = len(frames)
     if n == 0:
@@ -145,7 +206,12 @@ def _frame_rows(frames: list[CanFrame], rel: str, dbc: DbcSet) -> pl.DataFrame:
     return df
 
 
-def _ingest_file(path: Path, rel: str, kind: str, dbc: DbcSet, year: int, tz_offset: float) -> pl.DataFrame:
+def _ingest_file(
+    path: Path, rel: str, kind: str, dbc: DbcSet, year: int, tz_offset: float, threads: int = 1
+) -> pl.DataFrame:
+    # hasattr: a build of the Rust module from before the DLT reader falls back to Python.
+    if kind == "dlt" and (core := rust_core()) is not None and hasattr(core, "read_dlt"):
+        return _dlt_rows_core(core, path, rel, threads)
     if kind == "dlt":
         msgs = list(iter_dlt(path))
         if not msgs:
@@ -165,6 +231,8 @@ def _ingest_file(path: Path, rel: str, kind: str, dbc: DbcSet, year: int, tz_off
             },
             schema_overrides={"ts": pl.Int64, "can_id": pl.Int64},
         )
+    if kind == "candump" and (core := rust_core()) is not None:
+        return _candump_rows_core(core, path, rel, dbc)
     if kind in ("candump", "asc"):
         with _open_text(path) as fh:
             frames = list(iter_candump(fh) if kind == "candump" else iter_asc(fh, tz_offset))
@@ -205,20 +273,42 @@ def ingest(
     dbc = DbcSet(dbc_paths)
     frames: list[pl.DataFrame] = []
     results: list[FileResult] = []
+    jobs: list[tuple[Path, str, str, int]] = []
     for path in files:
         kind = detect_kind(path)
         if kind is None:
             continue
         rel = path.relative_to(root).as_posix() if path.is_relative_to(root) else str(path)
         file_year = year or dt.datetime.fromtimestamp(path.stat().st_mtime, tz=dt.UTC).year
+        jobs.append((path, rel, kind, file_year))
+    # In path order, each file's rows already come in record order, so the table needs no sort.
+    jobs.sort(key=lambda job: job[1])
+
+    def read_one(job: tuple[Path, str, str, int]) -> pl.DataFrame | Exception:
+        path, rel, kind, file_year = job
         try:
-            df = _ingest_file(path, rel, kind, dbc, file_year, tz_offset_hours)
+            return _ingest_file(path, rel, kind, dbc, file_year, tz_offset_hours, threads_per_file)
         except Exception as exc:
-            results.append(FileResult(rel, kind, 0, f"{type(exc).__name__}: {exc}"))
-            continue
-        results.append(FileResult(rel, kind, df.height))
-        if df.height:
-            frames.append(df.with_columns(pl.col("ts").cast(pl.Int64)))
+            return exc
+
+    # The Rust readers release the Python lock, so files can be read on all cores at once.
+    cpus = os.cpu_count() or 1
+    workers = min(len(jobs), cpus) if rust_core() is not None else 1
+    # With fewer files than cores, the Rust DLT reader splits each file over the spare cores.
+    threads_per_file = max(1, cpus // max(workers, 1))
+    pool = ThreadPoolExecutor(max_workers=workers) if workers > 1 else None
+    mapper: Callable[..., Iterable[pl.DataFrame | Exception]] = pool.map if pool else map
+    try:
+        for (_path, rel, kind, _year), out in zip(jobs, mapper(read_one, jobs), strict=True):
+            if isinstance(out, Exception):
+                results.append(FileResult(rel, kind, 0, f"{type(out).__name__}: {out}"))
+                continue
+            results.append(FileResult(rel, kind, out.height))
+            if out.height:
+                frames.append(out.with_columns(pl.col("ts").cast(pl.Int64)))
+    finally:
+        if pool:
+            pool.shutdown()
 
     if frames:
         events = pl.concat(frames, how="diagonal_relaxed")
@@ -235,7 +325,9 @@ def ingest(
             pl.when(pl.col("source_type") == "can").then(pl.col("signals")).otherwise(None).alias("signals")
         )
     events = events.select([*BASE_SCHEMA, *(["signals"] if sig_cols else [])])
-    events = events.sort(["source_file", "record"])
+    # Sorting millions of rows is costly; skip it when files came in order with rising records.
+    if not all(f["record"].is_sorted() for f in frames):
+        events = events.sort(["source_file", "record"])
 
     meta = {
         "tool": "carvach-log-analyser",

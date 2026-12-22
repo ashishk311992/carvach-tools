@@ -59,3 +59,17 @@ def test_metadata(demo: DbcSet) -> None:
     assert demo.cycle_times()[0x101] == pytest.approx(0.1)
     assert demo.message_name(0x301) == "BMS_PackStatus" and demo.message_name(0x7FF) is None
     assert not DbcSet([])
+
+
+def test_unsigned_64_bit_signal_stays_positive(tmp_path: Path) -> None:
+    import cantools
+
+    dbc = tmp_path / "wide.dbc"
+    dbc.write_text(
+        'VERSION ""\nNS_ :\nBS_:\nBU_: ECU\nBO_ 100 Wide: 8 ECU\n SG_ Full64 : 0|64@1+ (1,0) [0|0] "" ECU\n',
+        encoding="utf-8",
+    )
+    payload = bytes.fromhex("0000000000000080")
+    got = DbcSet([dbc]).decode_many(100, [payload])["Full64"][0]
+    expected = cantools.database.load_file(str(dbc)).decode_message(100, payload)["Full64"]
+    assert got == float(expected) == 2.0**63

@@ -34,6 +34,20 @@ Runtime dependencies of both packages, with the licence declared in each package
 | pygments | rich | BSD-2-Clause | |
 | colorama | typer (Windows) | BSD-3-Clause | |
 
+## Rust readers (`rust/cvlog-core`, optional, not published yet)
+
+Built only by developers and the `Rust core` CI job; `cvlog` works without it. Checked 2026-12-22 against `rust/cvlog-core/Cargo.lock` with `cargo metadata`: all 91 crates in the build are under permissive licences.
+
+| Crate | Licence | Purpose |
+|---|---|---|
+| pyo3 | MIT OR Apache-2.0 | Python extension module |
+| pyo3-arrow | MIT OR Apache-2.0 | hand Arrow tables to Python without copying |
+| arrow-array, arrow-buffer, arrow-schema | Apache-2.0 | Arrow columns |
+| flate2 (with zlib-rs) | MIT OR Apache-2.0 (zlib-rs: Zlib) | read `.gz` logs |
+| memchr | Unlicense OR MIT | fast line splitting |
+
+Transitive crates: 60 are `MIT OR Apache-2.0`; the rest are MIT, Apache-2.0, BSD-2-Clause, Zlib, CC0-1.0 (tiny-keccak), `Apache-2.0 WITH LLVM-exception`, or a choice that includes MIT or Apache-2.0. One crate offers `MIT OR Apache-2.0 OR LGPL-2.1-or-later`; we use it under MIT.
+
 ## Optional extras
 
 | Extra | Package | Licence | Note |
