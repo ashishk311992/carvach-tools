@@ -1,10 +1,12 @@
 # Findings and rules
 
 ```bash
-cvlog findings events.parquet [--rules FILE_OR_SET ...] [--no-builtin] [--all] [--json] [--out findings.csv]
+cvlog findings events.parquet [--rules FILE_OR_SET ...] [--no-builtin] [--min-severity error] [--all] [--json] [--out findings.csv]
 ```
 
 A **finding** is something worth a look: one row with `ts`, `end_ts`, `source_file`, `record` (line or index), `category`, `rule_id`, `severity` (critical, error, warning, info), `title`, `detail`, `ecu`, `app` and `count`. By default `cvlog findings` prints them grouped by title; `--all` lists each one. `--out` writes `.csv`, `.json` or `.parquet`.
+
+Use `--min-severity info|warning|error|critical` to include only findings at or above the given severity. For example, `--min-severity error` keeps error and critical findings. The default includes all severities. The filter applies to grouped and detailed views, JSON and exported files.
 
 ## Built-in detectors
 
