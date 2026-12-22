@@ -1,0 +1,16 @@
+[build-system]
+requires = ["maturin>=1.7,<2"]
+build-backend = "maturin"
+
+[project]
+name = "carvach-log-core"
+description = "Fast Rust readers for carvach-log-analyser (cvlog)."
+requires-python = ">=3.11"
+license = "Apache-2.0"
+authors = [{ name = "CarVach (Yaanpedia Technology Private Limited)" }]
+dependencies = ["pyarrow>=14"]
+dynamic = ["version"]
+
+[tool.maturin]
+module-name = "carvach_log_core"
+features = ["pyo3/extension-module"]
