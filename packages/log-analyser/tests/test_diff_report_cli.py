@@ -6,6 +6,7 @@ import json
 import re
 from pathlib import Path
 
+import click
 import polars as pl
 import pytest
 from typer.testing import CliRunner
@@ -190,8 +191,11 @@ def test_min_severity_invalid(severity_events: tuple[Path, Path], command: str) 
     events, _ = severity_events
     result = runner.invoke(app, [command, str(events), "--min-severity", "bogus"])
     assert result.exit_code == 2
-    assert "min-severity" in result.output and "bogus" in result.output
-    assert all(severity in result.output for severity in ("info", "warning", "error", "critical"))
+    # Rich colours and boxes the error when it thinks it has a terminal (as on CI),
+    # so compare the plain text with colour codes and box borders removed.
+    text = re.sub(r"[\s│╭╮╰╯─]+", " ", click.unstyle(result.output))
+    assert "min-severity" in text and "bogus" in text
+    assert all(severity in text for severity in ("info", "warning", "error", "critical"))
 
 
 def test_min_severity_empty(tmp_path: Path) -> None:
