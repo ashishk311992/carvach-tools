@@ -1,0 +1,48 @@
+# Synthetic scenario: electric cars in hot-city stop-start traffic.
+# Run with: cvsynth generate city-ev.yaml --seed 42 --out data/
+name: city-ev
+description: Small fleet of electric cars commuting in a hot, congested city.
+start_date: 2027-01-04
+utc_offset_hours: 5.5
+vehicle:
+  preset: ev-4w
+  overrides: {}
+fleet:
+  vehicles: 5
+  days: 2
+climate:
+  ambient_mean_c: 31
+  ambient_daily_swing_c: 8
+driving:
+  trips_per_day: [2, 3]
+  mix: {city: 0.7, highway: 0.1, traffic_jam: 0.2}
+  start_soc_pct: [60, 95]
+charging:
+  home_kw: 3.3
+  fast_kw: 30
+  charge_below_soc_pct: 45
+sampling:
+  drive_hz: 1
+  charge_period_s: 10
+outputs:
+  formats: [parquet, candump, dlt]
+  log_vehicles: 2        # vehicles V0001..V0002 also get CAN and DLT logs
+faults:
+  - type: can_loss
+    vehicles: [V0001]
+    start_day: 0
+  - type: hu_app_crash
+    vehicles: [V0001]
+    start_day: 0
+  - type: lv_battery_decline
+    vehicles: [V0002]
+    start_day: 0
+  - type: sensor_dropout
+    vehicles: [V0002]
+    start_day: 0.5
+  - type: cell_imbalance
+    vehicles: 1          # one vehicle picked by the seed
+    start_day: [0, 1]
+  - type: brake_pad_wear
+    vehicles: 1
+    start_day: [0, 1]

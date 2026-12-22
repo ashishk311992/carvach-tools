@@ -1,0 +1,53 @@
+# Copyright 2026 CarVach
+# SPDX-License-Identifier: Apache-2.0
+#
+# Publishes the documentation and a live sample report to GitHub Pages.
+# The sample report is regenerated from the code on main with the quick start
+# (seed 42), so it always matches the released behaviour. All data is synthetic.
+name: Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.11"
+      - run: uv sync --all-packages --group dev
+      - run: uv run mkdocs build --strict --site-dir _site
+      - name: Generate the sample report with the quick start
+        run: |
+          mkdir -p _demo _site/demo
+          cd _demo
+          uv run cvsynth new-scenario city-ev --out scenarios/city.yaml
+          uv run cvsynth generate scenarios/city.yaml --seed 42 --out data/
+          uv run cvlog ingest data/can data/dlt --dbc data/demo.dbc --out events.parquet
+          uv run cvlog report events.parquet --rules demo-dbc --out ../_site/demo/report.html
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

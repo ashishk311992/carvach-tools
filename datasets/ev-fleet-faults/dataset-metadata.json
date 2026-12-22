@@ -1,0 +1,9 @@
+{
+  "title": "Synthetic EV fleet faults (CAN, DLT, labelled)",
+  "id": "KAGGLE_USERNAME/synthetic-ev-fleet-faults",
+  "subtitle": "Labelled synthetic electric car and scooter fleet data with injected faults",
+  "description": "See README.md. Made with cvsynth, the open-source synthetic vehicle data generator: https://github.com/itsjungleee/carvach-tools",
+  "isPrivate": false,
+  "licenses": [{"name": "apache-2.0"}],
+  "keywords": ["automotive", "electric vehicles", "time series analysis", "classification", "anomaly detection"]
+}

@@ -1,0 +1,43 @@
+# Copyright 2026 CarVach
+# SPDX-License-Identifier: Apache-2.0
+# Dataset subset: 40 electric cars, 14 days, slow and intermittent faults.
+# Signals only (no raw logs). Healthy vehicles are kept as negatives.
+name: fleet-4w-city
+description: Fleet of 40 electric cars commuting in a hot, congested city for two weeks.
+start_date: 2027-01-04
+utc_offset_hours: 5.5
+vehicle:
+  preset: ev-4w
+fleet:
+  vehicles: 40
+  days: 14
+climate:
+  ambient_mean_c: 31
+  ambient_daily_swing_c: 8
+driving:
+  trips_per_day: [2, 3]
+  mix: {city: 0.7, highway: 0.1, traffic_jam: 0.2}
+  start_soc_pct: [60, 95]
+charging:
+  home_kw: 3.3
+  fast_kw: 30
+  charge_below_soc_pct: 45
+sampling:
+  drive_hz: 1
+  charge_period_s: 10
+outputs:
+  formats: [parquet]
+  log_vehicles: 0
+faults:
+  - type: lv_battery_decline
+    vehicles: 4
+    start_day: [0, 7]
+  - type: brake_pad_wear
+    vehicles: 4
+    start_day: [0, 7]
+  - type: cell_imbalance
+    vehicles: 4
+    start_day: [0, 7]
+  - type: sensor_dropout
+    vehicles: 4
+    start_day: [0, 10]
