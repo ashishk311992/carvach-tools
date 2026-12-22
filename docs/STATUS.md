@@ -2,6 +2,11 @@
 
 Newest entry first. Each session adds an entry: date, what was done, what is next, blockers, and open questions for Ashish.
 
+## 2026-12-22: severity filtering (issue #9)
+
+* Added `--min-severity` to `cvlog findings` and `cvlog report`, preserving the default and applying the existing severity order to all findings outputs. Added synthetic regression tests and updated CLI reference and usage docs.
+* Next: maintainer review and CI. No new dependencies or changes to detection rules.
+
 ## 2026-12-21 (evening): repository public
 
 * Ashish made the repository public. Before that, the tree and full git history were scanned for client and project names and VINs: none found. Private vulnerability reporting is on; description and topics are set.
