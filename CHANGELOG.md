@@ -11,6 +11,7 @@ All notable changes to this project are recorded here. The format follows [Keep 
 - README terminal GIF and report screenshots, rendered from the real quick start by `scripts/make_readme_media.py`.
 - Documentation and a live sample report on GitHub Pages, rebuilt from `main` by the `pages.yml` workflow.
 - `datasets/ev-fleet-faults/`: scenario files, build script and dataset card for the published "Synthetic EV fleet faults" dataset.
+- `scripts/bench_speed.py`: reproducible speed benchmark for `cvlog`. The Performance section in the docs now has measured figures, replacing an earlier estimate that was too high.
 - Rust readers for `cvlog` (preview, `rust/cvlog-core`): candump parsing and DBC decoding in Rust, used automatically when built and installed. They give exactly the same event table as the Python readers (tested), and files are read in parallel. Set `CVLOG_PURE_PYTHON=1` to force the Python readers.
 - Rust DLT reader (preview): the same event table as the Python reader (tested on fuzzed files with every argument type, both byte orders and corrupt records), with one file's records decoded on several cores.
 - `cvlog ingest` no longer re-sorts tables that are already in order, and writes Parquet with Polars, which is faster and gives smaller files. Event tables written by 0.1.0 still open.

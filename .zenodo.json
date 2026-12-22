@@ -1,0 +1,11 @@
+{
+  "title": "CarVach tools: open-source automotive log analysis and synthetic vehicle data",
+  "description": "<p><b>cvsynth</b> generates physics-based synthetic electric-vehicle signals, DBC-encoded CAN and DLT logs with labelled fault injection. <b>cvlog</b> reads DLT, CAN and text logs in bulk, flags issues, groups failures that share a cause, compares runs and writes a self-contained HTML report.</p><p>Documentation: https://itsjungleee.github.io/carvach-tools/</p>",
+  "upload_type": "software",
+  "license": "Apache-2.0",
+  "creators": [{"name": "CarVach (Yaanpedia Technology Private Limited)"}],
+  "keywords": ["automotive", "CAN bus", "DLT", "log analysis", "synthetic data", "electric vehicles", "fault detection"],
+  "related_identifiers": [
+    {"identifier": "https://huggingface.co/datasets/CarVach/synthetic-ev-fleet-faults", "relation": "isSupplementedBy", "resource_type": "dataset"}
+  ]
+}
