@@ -121,11 +121,14 @@ labels = pl.read_csv("fleet-4w-city/labels.csv")
 # Key-on 12 V voltage (first sample of each drive), lowest per vehicle per day.
 # A simple feature for lv_battery_decline: healthy cars stay near 12.25 V,
 # a declining battery drops towards 10.5 V.
-key_on = (signals.filter(pl.col("mode") == "drive").sort("timestamp")
-          .group_by("vehicle_id", "segment_id")
-          .agg(pl.col("timestamp").first(), pl.col("lv_battery_v").first().alias("key_on_v"))
-          .group_by("vehicle_id", pl.col("timestamp").dt.date().alias("day"))
-          .agg(pl.col("key_on_v").min()))
+key_on = (
+    signals.filter(pl.col("mode") == "drive")
+    .sort("timestamp")
+    .group_by("vehicle_id", "segment_id")
+    .agg(pl.col("timestamp").first(), pl.col("lv_battery_v").first().alias("key_on_v"))
+    .group_by("vehicle_id", pl.col("timestamp").dt.date().alias("day"))
+    .agg(pl.col("key_on_v").min())
+)
 ```
 
 You can analyse the raw logs with [`cvlog`](https://github.com/itsjungleee/carvach-tools), which reads `.gz` files directly:
