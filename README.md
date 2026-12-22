@@ -87,6 +87,10 @@ data/
 
 Build the docs site locally with `mkdocs serve` (after `uv sync --group dev` or `pip install mkdocs-material`).
 
+## Ready-made dataset
+
+Don't want to generate data yourself? **Synthetic EV fleet faults** is a ready-made dataset made with `cvsynth`. It has 40 electric cars and 60 electric scooters over 14 days, plus raw CAN and DLT logs, with 40 labelled faults and healthy vehicles kept as negatives. You can download it from [Hugging Face](https://huggingface.co/datasets/CarVach/synthetic-ev-fleet-faults) or [Kaggle](https://www.kaggle.com/datasets/ashishkumar3132/synthetic-ev-fleet-faults). The recipe that rebuilds it byte for byte is in [`datasets/ev-fleet-faults/`](datasets/ev-fleet-faults/).
+
 ## A note on synthetic data
 
 Synthetic data is useful for testing tools, building demos and training models, but it does not replace real vehicle testing. Do not treat results on synthetic data as evidence that a vehicle or ECU is safe.
