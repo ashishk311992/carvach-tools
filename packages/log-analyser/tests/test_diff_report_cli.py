@@ -7,6 +7,7 @@ import re
 from pathlib import Path
 
 import polars as pl
+import pytest
 from typer.testing import CliRunner
 
 from carvach_log_analyser import __version__
@@ -91,3 +92,118 @@ def test_cli_errors(tmp_path: Path) -> None:
     assert runner.invoke(app, ["findings", str(ev), "-r", str(rules)]).exit_code == 2
     res = runner.invoke(app, ["ingest", str(tmp_path / "logs" / "a.log"), "--out", str(tmp_path / "e2.parquet")])
     assert res.exit_code == 0
+
+
+@pytest.fixture
+def severity_events(tmp_path: Path) -> tuple[Path, Path]:
+    log = tmp_path / "synthetic.log"
+    log.write_text(
+        "2026-01-01T00:00:01Z INFO [test] synthetic notice\n"
+        "2026-01-01T00:00:02Z WARN [test] Rx timeout\n"
+        "2026-01-01T00:00:03Z ERROR [test] watchdog\n"
+        "2026-01-01T00:00:04Z FATAL [test] process exited on signal 11\n",
+        encoding="utf-8",
+    )
+    rules = tmp_path / "rules.yaml"
+    rules.write_text(
+        "rules: [{id: notice, type: log_pattern, pattern: 'synthetic notice', severity: info, title: Notice}]",
+        encoding="utf-8",
+    )
+    events = tmp_path / "events.parquet"
+    result = runner.invoke(app, ["ingest", str(log), "--out", str(events)])
+    assert result.exit_code == 0, result.output
+    return events, rules
+
+
+@pytest.mark.parametrize(
+    ("minimum", "expected"),
+    [
+        (None, {"info", "warning", "error", "critical"}),
+        ("info", {"info", "warning", "error", "critical"}),
+        ("warning", {"warning", "error", "critical"}),
+        ("error", {"error", "critical"}),
+        ("critical", {"critical"}),
+    ],
+)
+def test_findings_min_severity(severity_events: tuple[Path, Path], minimum: str | None, expected: set[str]) -> None:
+    events, rules = severity_events
+    args = ["findings", str(events), "--rules", str(rules)]
+    if minimum is not None:
+        args += ["--min-severity", minimum]
+    grouped = runner.invoke(app, [*args, "--json"])
+    assert grouped.exit_code == 0, grouped.output
+    groups = json.loads(grouped.output)
+    assert {row["severity"] for row in groups} == expected
+    assert sum(row["findings"] for row in groups) == len(expected)
+
+    detailed = runner.invoke(app, [*args, "--json", "--all"])
+    assert detailed.exit_code == 0, detailed.output
+    rows = json.loads(detailed.output)
+    assert {row["severity"] for row in rows} == expected
+    assert len(rows) == len(expected)
+
+    table = runner.invoke(app, args)
+    assert table.exit_code == 0, table.output
+    assert f"{len(expected)} findings" in table.output
+
+
+@pytest.mark.parametrize("suffix", [".csv", ".json", ".parquet"])
+def test_findings_min_severity_exports(severity_events: tuple[Path, Path], tmp_path: Path, suffix: str) -> None:
+    events, rules = severity_events
+    out = tmp_path / f"filtered{suffix}"
+    result = runner.invoke(
+        app, ["findings", str(events), "--rules", str(rules), "--min-severity", "error", "--out", str(out)]
+    )
+    assert result.exit_code == 0, result.output
+    assert "Wrote 2 findings" in result.output
+    if suffix == ".json":
+        rows = json.loads(out.read_text(encoding="utf-8"))
+        assert {row["severity"] for row in rows} == {"error", "critical"}
+    else:
+        df = pl.read_csv(out) if suffix == ".csv" else pl.read_parquet(out)
+        assert set(df["severity"]) == {"error", "critical"}
+        assert df.height == 2
+
+
+def test_report_min_severity(severity_events: tuple[Path, Path], tmp_path: Path) -> None:
+    events, rules = severity_events
+    out = tmp_path / "report.html"
+    args = ["report", str(events), "--rules", str(rules), "--out", str(out)]
+    baseline = runner.invoke(app, args)
+    assert baseline.exit_code == 0, baseline.output
+    assert "4 findings" in baseline.output
+    result = runner.invoke(app, [*args, "--min-severity", "error"])
+    assert result.exit_code == 0, result.output
+    assert "2 findings" in result.output
+    page = out.read_text(encoding="utf-8")
+    assert '<div class="tile"><b>2</b>Findings</div>' in page
+    assert '<div class="tile"><b>0</b>Warnings</div>' in page
+    assert '<div class="tile"><b>1</b>Errors</div>' in page
+    assert '<div class="tile"><b>1</b>Critical</div>' in page
+    assert "All findings (2)" in page
+    assert re.findall(r'class="sev"[^>]*>([^<]+)', page) == ["critical", "error", "error", "critical"]
+    assert "warning: Timeout" not in page
+
+
+@pytest.mark.parametrize("command", ["findings", "report"])
+def test_min_severity_invalid(severity_events: tuple[Path, Path], command: str) -> None:
+    events, _ = severity_events
+    result = runner.invoke(app, [command, str(events), "--min-severity", "bogus"])
+    assert result.exit_code == 2
+    assert "min-severity" in result.output and "bogus" in result.output
+    assert all(severity in result.output for severity in ("info", "warning", "error", "critical"))
+
+
+def test_min_severity_empty(tmp_path: Path) -> None:
+    log = tmp_path / "warning.log"
+    log.write_text("2026-01-01T00:00:00Z WARN [test] Rx timeout\n", encoding="utf-8")
+    events = tmp_path / "events.parquet"
+    assert runner.invoke(app, ["ingest", str(log), "--out", str(events)]).exit_code == 0
+    result = runner.invoke(app, ["findings", str(events), "--min-severity", "error", "--json"])
+    assert result.exit_code == 0, result.output
+    assert json.loads(result.output) == []
+    out = tmp_path / "report.html"
+    result = runner.invoke(app, ["report", str(events), "--min-severity", "error", "--out", str(out)])
+    assert result.exit_code == 0, result.output
+    assert "0 findings" in result.output
+    assert "No findings." in out.read_text(encoding="utf-8")
