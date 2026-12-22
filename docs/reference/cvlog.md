@@ -89,6 +89,7 @@ $ cvlog findings [OPTIONS] {events}
 * `--json`: Print JSON instead of a table.
 * `--all`: List every finding, not the grouped view.
 * `--gap-factor <float>`: CAN gap threshold, in multiples of the message period.  [default: 3.0]
+* `--min-severity <info|warning|error|critical>`: Only include findings at this severity or higher.
 * `--help`: Show this message and exit.
 
 ## `cvlog clusters`
@@ -157,6 +158,7 @@ $ cvlog report [OPTIONS] {events}
 * `--no-builtin`: Do not load the built-in rules.
 * `--title <str>`: Report title.  [default: Log analysis report]
 * `--top <int>`: Clusters to include.  [default: 30]
+* `--min-severity <info|warning|error|critical>`: Only include findings at this severity or higher.
 * `--help`: Show this message and exit.
 
 ## `cvlog rules`
