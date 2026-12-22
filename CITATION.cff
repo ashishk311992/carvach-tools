@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use CarVach tools or the data they generate in your work, please cite it as below."
+type: software
+title: "CarVach tools: open-source automotive log analysis and synthetic vehicle data"
+abstract: >-
+  cvsynth generates physics-based synthetic electric-vehicle signals, DBC-encoded CAN and DLT
+  logs with labelled fault injection. cvlog reads DLT, CAN and text logs in bulk, flags issues,
+  groups failures that share a cause, compares runs and writes a self-contained HTML report.
+authors:
+  - name: "CarVach (Yaanpedia Technology Private Limited)"
+    website: "https://carvach.com"
+repository-code: "https://github.com/itsjungleee/carvach-tools"
+url: "https://itsjungleee.github.io/carvach-tools/"
+license: Apache-2.0
+version: 0.1.0
+date-released: 2026-12-22
+keywords:
+  - automotive
+  - CAN bus
+  - DLT
+  - log analysis
+  - synthetic data
+  - electric vehicles
+  - fault detection

@@ -33,4 +33,21 @@ All times in the table are UTC. DLT and candump carry epoch times. Text and ASC 
 
 ## Performance
 
-About 200,000 events per second on a laptop for candump with DBC decoding (2.3 million events in about 11 seconds in our test). Memory use grows with the number of events because the table is built in memory before writing.
+Measured on an Apple laptop (M-series, 10 cores, Python 3.13) with `scripts/bench_speed.py`, on 10 vehicles × 3 days of synthetic logs (seed 7):
+
+| Input | Step | Events | Time | Events per second |
+|---|---|---|---|---|
+| CAN, candump + DBC (383 MB, 30 files) | ingest | 8,328,076 | 72.8 s | 114,000 |
+| CAN + DLT | findings | 8,331,457 | 7.9 s | 1,050,000 |
+| CAN + DLT | clusters | 8,331,457 | 2.0 s | 4,270,000 |
+| CAN + DLT | report | 8,331,457 | 8.7 s | 960,000 |
+
+So a day of CAN traffic from ten cars takes about a minute to ingest, and every step after that takes seconds, because it works on the Parquet table. Ingest time grows linearly with the number of frames: a smaller run (3 vehicles, 1 day) ran at about 100,000 events per second. Memory use also grows with the number of events, because the table is built in memory before it is written.
+
+To measure on your own machine:
+
+```bash
+uv run python scripts/bench_speed.py --vehicles 10 --days 3
+```
+
+Ingest spends most of its time parsing candump lines in Python. A vectorised reader is planned.
