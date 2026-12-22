@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import datetime as dt
 import json
+from enum import StrEnum
 from pathlib import Path
 from typing import Annotated, Any
 
@@ -30,6 +31,27 @@ RulesOpt = Annotated[
     typer.Option("--rules", "-r", help="Extra rule file, or a packaged rule set name (e.g. demo-dbc). Repeatable."),
 ]
 NoBuiltinOpt = Annotated[bool, typer.Option("--no-builtin", help="Do not load the built-in rules.")]
+
+
+class Severity(StrEnum):
+    INFO = "info"
+    WARNING = "warning"
+    ERROR = "error"
+    CRITICAL = "critical"
+
+
+MinSeverityOpt = Annotated[
+    Severity | None, typer.Option("--min-severity", help="Only include findings at this severity or higher.")
+]
+
+
+def _filter_severity(found: pl.DataFrame, minimum: Severity | None) -> pl.DataFrame:
+    from carvach_log_analyser.detect import SEVERITY_ORDER
+
+    if minimum is None:
+        return found
+    allowed = [severity for severity, rank in SEVERITY_ORDER.items() if rank >= SEVERITY_ORDER[minimum.value]]
+    return found.filter(pl.col("severity").is_in(allowed))
 
 
 def _version(value: bool) -> None:
@@ -166,12 +188,13 @@ def findings(
     as_json: Annotated[bool, typer.Option("--json", help="Print JSON instead of a table.")] = False,
     detail: Annotated[bool, typer.Option("--all", help="List every finding, not the grouped view.")] = False,
     gap_factor: Annotated[float, typer.Option(help="CAN gap threshold, in multiples of the message period.")] = 3.0,
+    min_severity: MinSeverityOpt = None,
 ) -> None:
     """Flag issues: error lines, crashes, CAN gaps, out-of-range signals and rule hits."""
     from carvach_log_analyser.detect import find_issues, summarise_findings
 
     df, meta = _load(events)
-    found = find_issues(df, meta, _rules(rules, no_builtin), gap_factor=gap_factor)
+    found = _filter_severity(find_issues(df, meta, _rules(rules, no_builtin), gap_factor=gap_factor), min_severity)
     if out is not None:
         suffix = out.suffix.lower()
         if suffix == ".csv":
@@ -246,13 +269,14 @@ def report(
     no_builtin: NoBuiltinOpt = False,
     title: Annotated[str, typer.Option(help="Report title.")] = "Log analysis report",
     top: Annotated[int, typer.Option(help="Clusters to include.")] = 30,
+    min_severity: MinSeverityOpt = None,
 ) -> None:
     """Write one self-contained HTML report: summary, findings, timeline, clusters, files."""
     from carvach_log_analyser.detect import find_issues
     from carvach_log_analyser.report import build_report
 
     df, meta = _load(events)
-    found = find_issues(df, meta, _rules(rules, no_builtin))
+    found = _filter_severity(find_issues(df, meta, _rules(rules, no_builtin)), min_severity)
     build_report(df, meta, found, out, title=title, top_clusters=top)
     typer.echo(f"Wrote {out} ({found.height:,} findings)")
 

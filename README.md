@@ -65,10 +65,10 @@ data/
 |---|---|
 | `cvlog ingest PATHS --dbc FILE` | Normalise all logs into one Parquet event table |
 | `cvlog summary` | Counts by file, level, ECU/app and time window; first and last error per file |
-| `cvlog findings` | Flag issues; add your own YAML rules with `--rules` |
+| `cvlog findings` | Flag issues; add your own YAML rules with `--rules` and filter with `--min-severity` |
 | `cvlog clusters` | Template-mine warning and error lines and rank failure clusters by spread and size |
 | `cvlog diff A B` | New, missing and changed clusters, findings and CAN message periods between two runs |
-| `cvlog report` | One self-contained HTML report with summary, findings, timeline, clusters and links to source lines |
+| `cvlog report` | One self-contained HTML report with summary, findings, timeline, clusters and links to source lines; supports `--min-severity` |
 
 **`cvlog report`** output, from the quick start ([open the live version](https://itsjungleee.github.io/carvach-tools/demo/report.html)):
 

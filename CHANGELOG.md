@@ -6,6 +6,7 @@ All notable changes to this project are recorded here. The format follows [Keep 
 
 ### Added
 
+- `cvlog findings` and `cvlog report`: `--min-severity` filters findings and their counts by a minimum severity.
 - `scripts/ci_local.sh` runs the CI checks locally.
 - README terminal GIF and report screenshots, rendered from the real quick start by `scripts/make_readme_media.py`.
 - Documentation and a live sample report on GitHub Pages, rebuilt from `main` by the `pages.yml` workflow.
