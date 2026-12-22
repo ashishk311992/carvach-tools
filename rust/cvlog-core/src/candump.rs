@@ -22,7 +22,8 @@ use crate::decode::Layouts;
 
 pub const SIG_PREFIX: &str = "sig::";
 
-/// Read a file, un-gzipping it when its name ends in `.gz` (as the Python reader does).
+/// Read a file, un-gzipping it when its name ends in `.gz` (as the Python readers do).
+/// Shared by the candump and DLT readers.
 pub fn read_file(path: &Path) -> io::Result<Vec<u8>> {
     let raw = std::fs::read(path)?;
     if path.extension().is_some_and(|e| e == "gz") {

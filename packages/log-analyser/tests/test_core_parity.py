@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import gzip
 import random
+import struct
 from pathlib import Path
 
 import cantools
@@ -135,3 +136,104 @@ def test_random_frames_match_python_and_cantools(
             assert row["signals"][name] == pytest.approx(float(value), rel=0, abs=1e-9), (name, row["message"])
         checked += 1
     assert checked > 200
+
+
+# --- DLT -------------------------------------------------------------------------------
+
+
+def _dlt_arg(rng: random.Random, e: str) -> bytes:
+    """One verbose argument of a random type, sometimes with a name, sometimes broken."""
+    vari = 0x800 if rng.random() < 0.2 else 0
+    name = struct.pack(e + "H", 3) + b"ab\x00" if vari else b""
+    kind = rng.randrange(12)
+    if kind == 0:  # string, utf-8 or latin-1, maybe invalid utf-8, maybe NUL padded
+        enc = (1 << 15) if rng.random() < 0.5 else 0
+        text = bytes(rng.randrange(256) for _ in range(rng.randrange(12))) + b"\x00" * rng.randrange(3)
+        return struct.pack(e + "IH", 0x200 | enc | vari, len(text)) + name + text
+    if kind == 1:  # raw
+        raw = bytes(rng.randrange(256) for _ in range(rng.randrange(8)))
+        return struct.pack(e + "IH", 0x400 | vari, len(raw)) + name + raw
+    if kind == 2:  # bool
+        bname = struct.pack(e + "H", 2) + b"b\x00" if vari else b""
+        return struct.pack(e + "I", 0x10 | 1 | vari) + bname + bytes([rng.choice([0, 1, 7])])
+    if kind in (3, 4):  # signed / unsigned, 1 to 16 bytes
+        tyle = rng.randrange(1, 6)
+        size = {1: 1, 2: 2, 3: 4, 4: 8, 5: 16}[tyle]
+        flag = 0x20 if kind == 3 else 0x40
+        unit = struct.pack(e + "HH", 2, 2) + b"n\x00u\x00" if vari else b""
+        return struct.pack(e + "I", flag | tyle | vari) + unit + bytes(rng.randrange(256) for _ in range(size))
+    if kind == 5:  # float32 / float64 from random bits or ordinary values
+        tyle = rng.choice([3, 4])
+        fmt = "f" if tyle == 3 else "d"
+        if rng.random() < 0.5:
+            val = struct.pack(e + fmt, rng.uniform(-1e7, 1e7) * 10 ** rng.randint(-8, 8))
+        else:
+            val = bytes(rng.randrange(256) for _ in range(4 if tyle == 3 else 8))
+        unit = struct.pack(e + "HH", 2, 2) + b"n\x00u\x00" if vari else b""
+        return struct.pack(e + "I", 0x80 | tyle | vari) + unit + val
+    if kind == 6:  # unsupported (array, fixed point) or unknown types
+        return struct.pack(e + "I", rng.choice([0x100, 0x1000, 0x4000, 0x0, 0x40 | 7, 0x80 | 2]))
+    if kind == 7:  # truncated argument
+        return struct.pack(e + "IH", 0x200, 50) + b"short"
+    return struct.pack(e + "I", 0x40 | 3) + struct.pack(e + "I", rng.randrange(2**32))
+
+
+def _dlt_record(rng: random.Random) -> bytes:
+    htyp = rng.randrange(32) | 0x20  # version bits set, as real loggers do
+    big = bool(htyp & 0x02)
+    e = ">" if big else "<"
+    hdr = b""
+    if htyp & 0x04:
+        hdr += rng.choice([b"ECU2", b"E\x00\x00\x00", b"\x00\x00\x00\x00", b"\xe9CU\x00"])
+    if htyp & 0x08:
+        hdr += struct.pack(">I", rng.randrange(2**32))
+    if htyp & 0x10:
+        hdr += struct.pack(">I", rng.randrange(2**32))
+    body = b""
+    if htyp & 0x01:
+        verbose = rng.random() < 0.8
+        msin = (rng.randrange(16) << 4) | (rng.choice([0, 0, 0, 1, 2, 3, 5]) << 1) | int(verbose)
+        n_args = rng.randrange(0, 6)
+        body = bytes([msin, n_args]) + rng.choice([b"APP1", b"A\x00\x00\x00", b"\xffPP\x00"]) + b"CTX1"
+        if verbose:
+            body += b"".join(_dlt_arg(rng, e) for _ in range(n_args))
+        else:
+            body += bytes(rng.randrange(256) for _ in range(rng.randrange(10)))
+    else:
+        body = bytes(rng.randrange(256) for _ in range(rng.randrange(10)))
+    length = 4 + len(hdr) + len(body)
+    if rng.random() < 0.01:
+        length = rng.randrange(0, 12)  # corrupt length
+    storage = b"DLT\x01" + struct.pack("<Ii", rng.randrange(2**32), rng.randrange(-(2**31), 2**31)) + b"ECU1"
+    return storage + struct.pack(">BBH", htyp, 0, length) + hdr + body
+
+
+def _dlt_bytes(rng: random.Random, n: int) -> bytes:
+    out = bytearray()
+    for _ in range(n):
+        if rng.random() < 0.01:
+            out += bytes(rng.randrange(256) for _ in range(rng.randrange(1, 30)))  # junk between records
+        out += _dlt_record(rng)
+    return bytes(out) + b"DLT\x01\x00\x00"  # truncated tail
+
+
+def test_dlt_matches_python(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    rng = random.Random(5)
+    logs = tmp_path / "dlt"
+    logs.mkdir()
+    (logs / "small.dlt").write_bytes(_dlt_bytes(rng, 3000))
+    (logs / "zipped.dlt.gz").write_bytes(gzip.compress(_dlt_bytes(rng, 2000)))
+    (logs / "empty.dlt").write_bytes(b"")
+    (logs / "junk.dlt").write_bytes(b"no dlt here at all")
+    # Large enough that the Rust reader splits it over several threads.
+    (logs / "large.dlt").write_bytes(_dlt_bytes(rng, 120_000))
+    monkeypatch.setenv("CVLOG_PURE_PYTHON", "1")
+    pure = ingest([logs]).events
+    monkeypatch.delenv("CVLOG_PURE_PYTHON")
+    fast = ingest([logs]).events
+    assert pure.height > 120_000
+    assert pure.filter(pl.col("source_file") == "zipped.dlt.gz").height > 1900
+    assert pure.schema == fast.schema
+    assert pure.equals(fast)
+    for text in ("<undecoded>", "true", "e+", "[non-verbose id="):
+        assert fast["message"].str.contains(text, literal=True).any(), text

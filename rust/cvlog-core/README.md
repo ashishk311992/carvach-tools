@@ -7,6 +7,10 @@ falls back to its Python readers when they are not. Both give identical event ta
 What is in Rust so far:
 
 * candump `-l` parsing (plain or `.gz`), with the same line rules as the Python reader
+* DLT files of storage-header records (plain or `.gz`): verbose arguments of every
+  supported type decoded to the same text as the Python reader, non-verbose messages as id
+  plus hex, the same resync after corrupt data. One file's records are decoded on several
+  cores.
 * DBC decoding of integer signals in non-multiplexed messages: both byte orders, signed, up to
   64 bits, CAN FD frames longer than 8 bytes. Python passes the signal layouts that cantools has
   parsed, so both sides read a DBC the same way. Multiplexed messages and float signals are

@@ -7,6 +7,7 @@
 
 mod candump;
 mod decode;
+mod dlt;
 
 use std::path::PathBuf;
 
@@ -38,9 +39,30 @@ fn read_candump(
     Ok(PyRecordBatch::new(batch).into_pyarrow(py)?.unbind())
 }
 
+/// Read a DLT file (storage-header records, optionally `.gz`) into pyarrow RecordBatches.
+///
+/// Columns: ts (microseconds), record, ecu, app, context, level, message. Records are
+/// decoded on up to `threads` threads; the batches come back in record order. The Python
+/// lock is released meanwhile.
+#[pyfunction]
+#[pyo3(signature = (path, threads=1))]
+fn read_dlt(py: Python<'_>, path: PathBuf, threads: usize) -> PyResult<Vec<Py<PyAny>>> {
+    let bytes = py
+        .detach(|| candump::read_file(&path))
+        .map_err(|e| PyOSError::new_err(format!("{}: {e}", path.display())))?;
+    let batches = py
+        .detach(|| dlt::parse(&bytes, threads))
+        .map_err(|e| PyValueError::new_err(e.to_string()))?;
+    batches
+        .into_iter()
+        .map(|b| Ok(PyRecordBatch::new(b).into_pyarrow(py)?.unbind()))
+        .collect()
+}
+
 #[pymodule]
 fn carvach_log_core(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(read_candump, m)?)?;
+    m.add_function(wrap_pyfunction!(read_dlt, m)?)?;
     m.add("__version__", env!("CARGO_PKG_VERSION"))?;
     Ok(())
 }
