@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 from __future__ import annotations
 
+import gzip
 import io
 import struct
 from pathlib import Path
@@ -45,6 +46,23 @@ def test_dlt_big_endian_nonverbose_and_resync(tmp_path: Path) -> None:
     out = list(iter_dlt(p))
     assert out[0].message == "513" and out[0].app == "APP1" and out[0].level == "info"
     assert out[1].message == "[non-verbose id=1234] aabb" and out[1].ecu == "ECU2"
+
+
+def test_dlt_record_too_short_for_its_header_is_skipped(tmp_path: Path) -> None:
+    # Flags announce ECU id, session id and timestamp (12 bytes) but the length leaves room for none.
+    bad = _storage() + struct.pack(">BBH", 0x04 | 0x08 | 0x10 | 0x20, 0, 4)
+    good = _storage(b"ECU2") + struct.pack(">BBH", 0x20, 1, 6) + b"\xaa\xbb"
+    p = tmp_path / "c.dlt"
+    p.write_bytes(bad + good)
+    out = list(iter_dlt(p))
+    assert [(m.ecu, m.message) for m in out] == [("ECU2", "aabb")]
+
+
+def test_dlt_gz_is_unzipped(tmp_path: Path) -> None:
+    rec = _storage() + struct.pack(">BBH", 0x20, 0, 6) + b"\x01\x02"
+    p = tmp_path / "d.dlt.gz"
+    p.write_bytes(gzip.compress(rec))
+    assert [m.message for m in iter_dlt(p)] == ["0102"]
 
 
 def test_unsupported_argument_is_marked() -> None:

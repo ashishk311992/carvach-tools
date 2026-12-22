@@ -119,6 +119,26 @@ def rust_core() -> ModuleType | None:
         return None
 
 
+def _dlt_rows_core(core: ModuleType, path: Path, rel: str, threads: int) -> pl.DataFrame:
+    """DLT through the Rust reader: same table as the Python reader gives, much faster."""
+    batches = [pl.from_arrow(b) for b in core.read_dlt(str(path), threads)]
+    df = pl.concat([b for b in batches if isinstance(b, pl.DataFrame)], rechunk=False) if batches else None
+    if df is None or df.height == 0:
+        return empty_events()
+    return df.select(
+        "ts",
+        pl.lit(rel).alias("source_file"),
+        "record",
+        pl.lit("dlt").alias("source_type"),
+        "ecu",
+        "app",
+        "context",
+        "level",
+        "message",
+        pl.lit(None, dtype=pl.Int64).alias("can_id"),
+    )
+
+
 def _candump_rows_core(core: ModuleType, path: Path, rel: str, dbc: DbcSet) -> pl.DataFrame:
     """candump through the Rust reader: same table as ``_frame_rows`` gives, much faster."""
     layouts, fallback_ids = dbc.core_layouts()
@@ -186,7 +206,12 @@ def _frame_rows(frames: list[CanFrame], rel: str, dbc: DbcSet) -> pl.DataFrame:
     return df
 
 
-def _ingest_file(path: Path, rel: str, kind: str, dbc: DbcSet, year: int, tz_offset: float) -> pl.DataFrame:
+def _ingest_file(
+    path: Path, rel: str, kind: str, dbc: DbcSet, year: int, tz_offset: float, threads: int = 1
+) -> pl.DataFrame:
+    # hasattr: a build of the Rust module from before the DLT reader falls back to Python.
+    if kind == "dlt" and (core := rust_core()) is not None and hasattr(core, "read_dlt"):
+        return _dlt_rows_core(core, path, rel, threads)
     if kind == "dlt":
         msgs = list(iter_dlt(path))
         if not msgs:
@@ -262,12 +287,15 @@ def ingest(
     def read_one(job: tuple[Path, str, str, int]) -> pl.DataFrame | Exception:
         path, rel, kind, file_year = job
         try:
-            return _ingest_file(path, rel, kind, dbc, file_year, tz_offset_hours)
+            return _ingest_file(path, rel, kind, dbc, file_year, tz_offset_hours, threads_per_file)
         except Exception as exc:
             return exc
 
     # The Rust readers release the Python lock, so files can be read on all cores at once.
-    workers = min(len(jobs), os.cpu_count() or 1) if rust_core() is not None else 1
+    cpus = os.cpu_count() or 1
+    workers = min(len(jobs), cpus) if rust_core() is not None else 1
+    # With fewer files than cores, the Rust DLT reader splits each file over the spare cores.
+    threads_per_file = max(1, cpus // max(workers, 1))
     pool = ThreadPoolExecutor(max_workers=workers) if workers > 1 else None
     mapper: Callable[..., Iterable[pl.DataFrame | Exception]] = pool.map if pool else map
     try:

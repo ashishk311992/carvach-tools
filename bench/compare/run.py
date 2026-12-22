@@ -152,6 +152,7 @@ def main() -> None:
             {},
         ),
         ("DLT", "cvlog 0.1 readers", "Python", [*py, "cvlog", str(paths["dlt"])], {"CVLOG_PURE_PYTHON": "1"}),
+        ("DLT", "cvlog + Rust readers", "Rust + Python", [*py, "cvlog", str(paths["dlt"])], {}),
     ]
     if shutil.which("dlt-convert"):
         # Text output goes to /dev/null so capturing it does not cost memory or time.

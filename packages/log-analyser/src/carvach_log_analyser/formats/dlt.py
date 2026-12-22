@@ -7,10 +7,12 @@ description. Reads files made of storage-header records (what loggers and DLT
 Viewer save). Verbose payloads are decoded to text; non-verbose payloads are
 shown as message id plus hex, since decoding them needs a FIBEX description.
 Corrupt records are skipped by searching for the next storage header.
+Files ending in ``.gz`` are unzipped first.
 """
 
 from __future__ import annotations
 
+import gzip
 import struct
 from collections.abc import Iterator
 from dataclasses import dataclass
@@ -127,7 +129,10 @@ def decode_verbose(payload: bytes, n_args: int, big_endian: bool) -> str:
 
 
 def iter_dlt(path: str | Path) -> Iterator[DltMessage]:
-    data = Path(path).read_bytes()
+    path = Path(path)
+    data = path.read_bytes()
+    if path.suffix.lower() == ".gz":
+        data = gzip.decompress(data)
     pos, index, size = 0, 0, len(data)
     while pos + 20 <= size:
         if data[pos : pos + 4] != STORAGE_MAGIC:
@@ -141,7 +146,9 @@ def iter_dlt(path: str | Path) -> Iterator[DltMessage]:
         htyp, _mcnt, length = struct.unpack(">BBH", data[pos + 16 : pos + 20])
         start = pos + 16
         end = start + length
-        if length < 4 or end > size:
+        # A record too short for the header fields its flags announce is corrupt.
+        hdr = 4 + 4 * (bool(htyp & WEID) + bool(htyp & WSID) + bool(htyp & WTMS))
+        if length < hdr or end > size:
             pos += 4
             continue
         q = start + 4
