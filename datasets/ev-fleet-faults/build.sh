@@ -23,6 +23,12 @@ done
 # manifest.json are of the uncompressed files.
 gzip -9 -n "$OUT"/logs-4w-city/can/*.log
 
+# Benchmark task files (splits and labels) and the scripts that use them.
+uv run python "$HERE/benchmark/make_tasks.py" "$OUT"
+cp "$HERE"/benchmark/*.py "$OUT/benchmark/"
+mkdir -p "$OUT/notebooks"
+cp "$HERE/notebooks/starter.ipynb" "$OUT/notebooks/"
+
 cp "$HERE/README.md" "$OUT/README.md"
 cp "$HERE/dataset-metadata.json" "$OUT/dataset-metadata.json"
 cp "$HERE/../../LICENSE" "$OUT/LICENSE"
