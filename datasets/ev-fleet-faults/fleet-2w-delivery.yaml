@@ -1,0 +1,37 @@
+# Copyright 2026 CarVach
+# SPDX-License-Identifier: Apache-2.0
+# Dataset subset: 60 electric scooters on delivery duty, 14 days.
+# Signals only (no raw logs). Healthy vehicles are kept as negatives.
+name: fleet-2w-delivery
+description: Fleet of 60 electric two-wheelers doing many short city delivery trips for two weeks.
+start_date: 2027-01-04
+utc_offset_hours: 5.5
+vehicle:
+  preset: ev-2w
+fleet:
+  vehicles: 60
+  days: 14
+climate:
+  ambient_mean_c: 33
+  ambient_daily_swing_c: 9
+driving:
+  trips_per_day: [3, 4]
+  mix: {city: 0.8, traffic_jam: 0.2}
+  start_soc_pct: [50, 100]
+charging:
+  home_kw: 0.8
+  fast_kw: 0
+  charge_below_soc_pct: 60
+outputs:
+  formats: [parquet]
+  log_vehicles: 0
+faults:
+  - type: lv_battery_decline
+    vehicles: 6
+    start_day: [0, 7]
+  - type: brake_pad_wear
+    vehicles: 6
+    start_day: [0, 7]
+  - type: cell_imbalance
+    vehicles: 6
+    start_day: [0, 7]
