@@ -30,7 +30,7 @@ Compares two event tables, for example two software builds or two test runs:
 ## Report
 
 ```bash
-cvlog report events.parquet [--rules FILE_OR_SET ...] --out report.html
+cvlog report events.parquet [--rules FILE_OR_SET ...] [--min-severity error] --out report.html
 ```
 
 One self-contained HTML file with:
@@ -40,5 +40,7 @@ One self-contained HTML file with:
 * a timeline of findings per file;
 * the top clusters;
 * the list of ingested files and any errors.
+
+Use `--min-severity info|warning|error|critical` to filter the findings counts, tables and timeline. It does not change the event summary or failure clusters. By default all findings are included.
 
 The report has no JavaScript or external resources, so it opens offline and can be attached to a ticket.
