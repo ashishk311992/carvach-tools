@@ -33,7 +33,7 @@ All times in the table are UTC. DLT and candump carry epoch times. Text and ASC 
 
 ## Performance
 
-Measured on an Apple laptop (M-series, 10 cores, Python 3.13) with `scripts/bench_speed.py`, on 10 vehicles × 3 days of synthetic logs (seed 7):
+These figures are for the Python readers that the published 0.1.0 package uses. Measured on an Apple laptop (M-series, 10 cores, Python 3.13) with `scripts/bench_speed.py`, on 10 vehicles × 3 days of synthetic logs (seed 7):
 
 | Input | Step | Events | Time | Events per second |
 |---|---|---|---|---|
@@ -50,4 +50,4 @@ To measure on your own machine:
 uv run python scripts/bench_speed.py --vehicles 10 --days 3
 ```
 
-Ingest spends most of its time parsing candump lines in Python. A vectorised reader is planned.
+Ingest spends most of its time parsing candump lines in Python. The optional Rust readers in [`rust/cvlog-core`](https://github.com/itsjungleee/carvach-tools/tree/main/rust/cvlog-core) (preview, built from source for now) remove most of that time: on a 4-core Linux VM they read and decoded 2.3 million CAN frames in 0.40 s and 2.4 million DLT messages in 0.43 s, against 7.8 s and 18.1 s for the Python readers. The comparison with other tools is in [`bench/compare`](https://github.com/itsjungleee/carvach-tools/tree/main/bench/compare).

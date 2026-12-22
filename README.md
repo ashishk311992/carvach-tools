@@ -70,7 +70,7 @@ data/
 | `cvlog diff A B` | New, missing and changed clusters, findings and CAN message periods between two runs |
 | `cvlog report` | One self-contained HTML report with summary, findings, timeline, clusters and links to source lines; supports `--min-severity` |
 
-On a laptop, `cvlog` ingests about 110,000 CAN frames per second with DBC decoding (8.3 million frames in 73 s); findings, clusters and the report then take seconds. See [Performance](docs/log-analyser/ingest.md#performance) to measure it yourself.
+On a laptop, `cvlog` ingests about 110,000 CAN frames per second with DBC decoding (8.3 million frames in 73 s); findings, clusters and the report then take seconds. The optional Rust readers (preview) make ingest 20 to 40 times faster; see [Performance](docs/log-analyser/ingest.md#performance) and [the comparison with other tools](bench/compare/README.md).
 
 **`cvlog report`** output, from the quick start ([open the live version](https://itsjungleee.github.io/carvach-tools/demo/report.html)):
 
