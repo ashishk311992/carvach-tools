@@ -11,6 +11,10 @@ Both tools run fully offline and send no usage data. Everything in this reposito
 
 > **Status:** first alpha release, `0.1.0`, on [PyPI](https://pypi.org/project/carvach-log-analyser/). Interfaces may still change. Feedback and issues are welcome. See [ROADMAP.md](ROADMAP.md) and [docs/STATUS.md](docs/STATUS.md).
 
+![The quick start in a terminal: generate a synthetic fleet, ingest 1.1 million CAN and DLT events, list findings and failure clusters, write the HTML report](docs/assets/quickstart.gif)
+
+**See the output without installing anything:** [live sample report](https://itsjungleee.github.io/carvach-tools/demo/report.html) (made by the quick start below, seed 42) · [documentation](https://itsjungleee.github.io/carvach-tools/)
+
 ## Quick start (5 minutes)
 
 You need Python 3.11 or later.
@@ -65,6 +69,12 @@ data/
 | `cvlog clusters` | Template-mine warning and error lines and rank failure clusters by spread and size |
 | `cvlog diff A B` | New, missing and changed clusters, findings and CAN message periods between two runs |
 | `cvlog report` | One self-contained HTML report with summary, findings, timeline, clusters and links to source lines |
+
+**`cvlog report`** output, from the quick start ([open the live version](https://itsjungleee.github.io/carvach-tools/demo/report.html)):
+
+![Report header and findings: 1,147,855 events from 8 files, 152 findings grouped by severity, with first and last seen times and a link to an example source line](docs/assets/report-findings.png)
+
+![Failure clusters: warning and error lines grouped by template, ranked by how many files they appear in](docs/assets/report-clusters.png)
 
 ## Documentation
 
