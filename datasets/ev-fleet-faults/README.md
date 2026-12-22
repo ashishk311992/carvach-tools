@@ -34,6 +34,10 @@ configs:
         path: fleet-2w-delivery/labels.csv
       - split: logs_4w_city
         path: logs-4w-city/labels.csv
+  - config_name: benchmark-task1
+    data_files: benchmark/task1_labels.csv
+  - config_name: benchmark-task2
+    data_files: benchmark/task2_faults.csv
 ---
 
 # Synthetic EV fleet faults
@@ -66,6 +70,8 @@ dtc_events.csv       diagnostic trouble codes set during the run
 scenario.yaml        the resolved scenario
 manifest.json        seed, generator version, SHA-256 of every file
 ```
+
+At the top level, `benchmark/` holds the task files, splits, scoring script and baselines (see [Benchmark](#benchmark)), and `notebooks/starter.ipynb` is a starter notebook.
 
 `logs-4w-city` adds `can/*.log.gz` (candump format, encoded with `demo.dbc`) and `dlt/*.dlt` (AUTOSAR DLT head-unit logs).
 
@@ -139,9 +145,51 @@ cvlog ingest logs-4w-city/can logs-4w-city/dlt --dbc logs-4w-city/demo.dbc --out
 cvlog report events.parquet --rules demo-dbc --out report.html
 ```
 
+## Benchmark
+
+There are two tasks on the two fleet subsets. The vehicles are split 70/30 into train and test (`benchmark/splits.csv`, by vehicle, stratified by fault type), which gives 30 test vehicles: 21 healthy and 9 with faults.
+
+**Rules:** use only `signals.parquet` as model input, not `labels.csv`, `fault_events.csv` or `dtc_events.csv`. Fit on train vehicles only, and report scores on the test vehicles with `benchmark/score.py`.
+
+### Task 1: fault detection per vehicle and day
+
+For each vehicle and UTC day with driving, say which fault types are present. A day counts as positive from the day the fault **started**, so the onset day, with only partly degraded signals and usually no DTC yet, is included. The labels are in `benchmark/task1_labels.csv` (1,400 vehicle-days).
+
+The metrics are AUROC and F1 per fault type, plus **onset-day recall**: the share of faults detected on their first day.
+
+| Baseline | Macro AUROC | Macro F1 | Onset-day recall |
+|---|---|---|---|
+| Rules (one feature per fault, threshold from healthy training days) | 0.976 | 0.973 | 0.50 |
+| Gradient boosting (4 daily features + day-to-day change) | 0.956 | 0.866 | 0.25 |
+
+Once a fault has developed it is easy to see, which is why the AUROC is high. The open problem is the onset day.
+
+### Task 2: early warning before the first DTC
+
+Raise at most one alarm per vehicle and fault type, using only data up to the alarm time. An alarm counts as early if it falls between fault start and the first DTC. In the test set, faults start between 5 and 37 hours before their first DTC (median about 20 hours). The faults and their DTC times are in `benchmark/task2_faults.csv`.
+
+The metrics are: the share of test faults alarmed early, the median hours of warning, and false alarms on vehicle/fault-type pairs without that fault (92 pairs in test).
+
+| Baseline | Caught before DTC | Median warning | False alarms |
+|---|---|---|---|
+| Rules (2 drives in a row beyond threshold) | 3 of 10 | 19.0 h | 0 of 92 |
+
+This is the hard task. A cautious threshold avoids false alarms but fires after most DTCs. Per-vehicle baselines, trend features or sequence models should do better.
+
+The test set is small (10 faults), so differences of one or two faults are within noise. Please report counts, not just rates.
+
+To reproduce the baselines:
+
+```bash
+pip install polars numpy scikit-learn
+python benchmark/baseline.py .        # writes benchmark/baselines/*.csv and prints the tables
+python benchmark/score.py . --task1 my_task1.csv --task2 my_task2.csv
+```
+
+To submit, share a notebook on Kaggle or open an issue on GitHub with your scores and code, and we'll add good results to this table.
+
 ## Ideas for use
 
-- Detect which vehicles have a fault, and how many days before the first DTC you can tell.
 - Compare 4W and 2W fleets: does a detector trained on one transfer to the other?
 - Score anomaly detection on `fault_events.csv` intervals.
 - Test a CAN or DLT log pipeline against known ground truth (`logs-4w-city`).
