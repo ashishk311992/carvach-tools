@@ -1,0 +1,165 @@
+{
+  "machine": {
+    "platform": "Linux-6.18.44-fc-v5705-x86_64-with-glibc2.39",
+    "cpus": 2,
+    "python": "3.13.18"
+  },
+  "versions": {
+    "chdb": "4.6.0",
+    "clickhouse": "26.12.1.1"
+  },
+  "tables": [
+    {
+      "table": "coverage",
+      "rows": 18639,
+      "disk": 296995,
+      "raw": 543797,
+      "pk": 0,
+      "marks": 3
+    },
+    {
+      "table": "sig_shaped",
+      "rows": 20067579,
+      "disk": 379039429,
+      "raw": 2348103927,
+      "pk": 0,
+      "marks": 2462
+    },
+    {
+      "table": "sig_time",
+      "rows": 20067579,
+      "disk": 639531878,
+      "raw": 4510100318,
+      "pk": 0,
+      "marks": 2456
+    },
+    {
+      "table": "sig_veh",
+      "rows": 20067579,
+      "disk": 495915451,
+      "raw": 4510100318,
+      "pk": 0,
+      "marks": 2464
+    }
+  ],
+  "idle_mb": 238.1,
+  "queries": [
+    {
+      "query": "Q1 one vehicle, one day, four signals",
+      "table": "sig_time",
+      "best_ms": 8.87,
+      "read_rows": 442368,
+      "read_mb": 18.32,
+      "result_rows": 8971,
+      "peak_above_idle_mb": 22.9
+    },
+    {
+      "query": "Q1 one vehicle, one day, four signals",
+      "table": "sig_veh",
+      "best_ms": 2.47,
+      "read_rows": 16384,
+      "read_mb": 0.69,
+      "result_rows": 8971,
+      "peak_above_idle_mb": 19.6
+    },
+    {
+      "query": "Q1 one vehicle, one day, four signals",
+      "table": "sig_shaped",
+      "best_ms": 2.58,
+      "read_rows": 16384,
+      "read_mb": 0.34,
+      "result_rows": 8971,
+      "peak_above_idle_mb": 20.1
+    },
+    {
+      "query": "Q2 when each vehicle last reported",
+      "table": "sig_time",
+      "best_ms": 86.82,
+      "read_rows": 20067579,
+      "read_mb": 361.22,
+      "result_rows": 200,
+      "peak_above_idle_mb": 17.6
+    },
+    {
+      "query": "Q2 when each vehicle last reported",
+      "table": "sig_veh",
+      "best_ms": 82.06,
+      "read_rows": 20067579,
+      "read_mb": 361.22,
+      "result_rows": 200,
+      "peak_above_idle_mb": 17.8
+    },
+    {
+      "query": "Q2 when each vehicle last reported",
+      "table": "sig_shaped",
+      "best_ms": 36.6,
+      "read_rows": 20067579,
+      "read_mb": 180.61,
+      "result_rows": 200,
+      "peak_above_idle_mb": 15.4
+    },
+    {
+      "query": "Q2 when each vehicle last reported",
+      "table": "coverage",
+      "best_ms": 1.76,
+      "read_rows": 18639,
+      "read_mb": 0.17,
+      "result_rows": 200,
+      "peak_above_idle_mb": 10.5
+    },
+    {
+      "query": "Q3 lowest 12 V reading per vehicle per day",
+      "table": "sig_time",
+      "best_ms": 172.94,
+      "read_rows": 18136859,
+      "read_mb": 616.64,
+      "result_rows": 2800,
+      "peak_above_idle_mb": 22.7
+    },
+    {
+      "query": "Q3 lowest 12 V reading per vehicle per day",
+      "table": "sig_veh",
+      "best_ms": 174.16,
+      "read_rows": 20067579,
+      "read_mb": 684.45,
+      "result_rows": 2800,
+      "peak_above_idle_mb": 21.8
+    },
+    {
+      "query": "Q3 lowest 12 V reading per vehicle per day",
+      "table": "sig_shaped",
+      "best_ms": 140.32,
+      "read_rows": 20067579,
+      "read_mb": 280.95,
+      "result_rows": 2800,
+      "peak_above_idle_mb": 23.2
+    },
+    {
+      "query": "Q4 largest one-step drop in state of charge per vehicle",
+      "table": "sig_time",
+      "best_ms": 1306.22,
+      "read_rows": 20067579,
+      "read_mb": 521.76,
+      "result_rows": 200,
+      "peak_above_idle_mb": 728.5
+    },
+    {
+      "query": "Q4 largest one-step drop in state of charge per vehicle",
+      "table": "sig_veh",
+      "best_ms": 430.14,
+      "read_rows": 20075771,
+      "read_mb": 521.97,
+      "result_rows": 200,
+      "peak_above_idle_mb": 30.9
+    },
+    {
+      "query": "Q4 largest one-step drop in state of charge per vehicle",
+      "table": "sig_shaped",
+      "best_ms": 438.16,
+      "read_rows": 20075771,
+      "read_mb": 260.99,
+      "result_rows": 200,
+      "peak_above_idle_mb": 33.6
+    }
+  ]
+}

@@ -1,0 +1,128 @@
+{
+  "rows": 4033490,
+  "decimals": {
+    "speed_kph": 2,
+    "wheel_speed_fl_kph": 3,
+    "wheel_speed_fr_kph": 3,
+    "wheel_speed_rl_kph": 3,
+    "wheel_speed_rr_kph": 3,
+    "accel_pedal_pct": 1,
+    "brake_pedal_pct": 1,
+    "motor_torque_nm": 1,
+    "motor_speed_rpm": 0,
+    "motor_temp_c": 1,
+    "pack_voltage_v": 2,
+    "pack_current_a": 2,
+    "soc_pct": 3,
+    "cell_voltage_min_v": 4,
+    "cell_voltage_max_v": 4,
+    "cell_temp_avg_c": 2,
+    "cell_temp_max_c": 2,
+    "lv_battery_v": 3,
+    "odometer_km": 3,
+    "ambient_temp_c": 1
+  },
+  "machine": {
+    "platform": "Linux-6.18.44-fc-v5705-x86_64-with-glibc2.39",
+    "cpus": 2,
+    "python": "3.13.18"
+  },
+  "versions": {
+    "polars": "2.2.0",
+    "pyarrow": "27.0.0"
+  },
+  "layouts": [
+    {
+      "name": "A. JSON lines + gzip, arrival order",
+      "bytes": 213009599,
+      "write_cpu_s": 20.73,
+      "raw_bytes": 2471982338
+    },
+    {
+      "name": "B. Parquet, floats, arrival order, Snappy",
+      "bytes": 154400781,
+      "write_cpu_s": 1.8,
+      "read_cpu_s": 0.5
+    },
+    {
+      "name": "C. Parquet, floats, arrival order, ZSTD-3",
+      "bytes": 123494133,
+      "write_cpu_s": 2.25,
+      "read_cpu_s": 0.62
+    },
+    {
+      "name": "D. Parquet, floats, vehicle order, ZSTD-3",
+      "bytes": 108902820,
+      "write_cpu_s": 2.23,
+      "read_cpu_s": 0.56
+    },
+    {
+      "name": "E. Parquet, scaled integers + delta, arrival order, ZSTD-3",
+      "bytes": 114990481,
+      "write_cpu_s": 1.49,
+      "read_cpu_s": 0.53
+    },
+    {
+      "name": "F. Parquet, scaled integers + delta, vehicle order, ZSTD-3",
+      "bytes": 63198696,
+      "write_cpu_s": 1.75,
+      "read_cpu_s": 0.45
+    },
+    {
+      "name": "G. Parquet, scaled integers + delta, vehicle order, ZSTD-19",
+      "bytes": 61922516,
+      "write_cpu_s": 8.63,
+      "read_cpu_s": 0.48
+    }
+  ],
+  "zstd_sweep": [
+    {
+      "level": 1,
+      "bytes": 63954220,
+      "write_cpu_s": 1.08,
+      "read_cpu_s": 0.45
+    },
+    {
+      "level": 3,
+      "bytes": 63198696,
+      "write_cpu_s": 1.17,
+      "read_cpu_s": 0.46
+    },
+    {
+      "level": 6,
+      "bytes": 62445277,
+      "write_cpu_s": 1.67,
+      "read_cpu_s": 0.46
+    },
+    {
+      "level": 9,
+      "bytes": 62430408,
+      "write_cpu_s": 1.85,
+      "read_cpu_s": 0.45
+    },
+    {
+      "level": 12,
+      "bytes": 62303312,
+      "write_cpu_s": 2.41,
+      "read_cpu_s": 0.46
+    },
+    {
+      "level": 15,
+      "bytes": 61971732,
+      "write_cpu_s": 3.85,
+      "read_cpu_s": 0.47
+    },
+    {
+      "level": 19,
+      "bytes": 61922516,
+      "write_cpu_s": 8.54,
+      "read_cpu_s": 0.47
+    },
+    {
+      "level": 22,
+      "bytes": 61919074,
+      "write_cpu_s": 8.87,
+      "read_cpu_s": 0.46
+    }
+  ]
+}
