@@ -1,0 +1,51 @@
+{
+  "rows": 4033490,
+  "machine": {
+    "platform": "Linux-6.18.44-fc-v5705-x86_64-with-glibc2.39",
+    "cpus": 2,
+    "python": "3.13.18"
+  },
+  "versions": {
+    "chdb": "4.6.0",
+    "clickhouse": "26.12.1.1"
+  },
+  "decode_once": {
+    "cpu_s": 9.56,
+    "wall_s": 4.943
+  },
+  "questions": [
+    {
+      "question": "Lowest 12 V reading per vehicle per day",
+      "text": {
+        "cpu_s": 7.91,
+        "wall_s": 4.105
+      },
+      "typed": {
+        "cpu_s": 0.14,
+        "wall_s": 0.075
+      }
+    },
+    {
+      "question": "When each vehicle last reported",
+      "text": {
+        "cpu_s": 4.74,
+        "wall_s": 2.658
+      },
+      "typed": {
+        "cpu_s": 0.08,
+        "wall_s": 0.041
+      }
+    },
+    {
+      "question": "Mean speed and energy use per trip kind",
+      "text": {
+        "cpu_s": 6.72,
+        "wall_s": 3.51
+      },
+      "typed": {
+        "cpu_s": 0.1,
+        "wall_s": 0.052
+      }
+    }
+  ]
+}
