@@ -2,6 +2,13 @@
 
 Newest entry first. Each session adds an entry: date, what was done, what is next, blockers, and open questions for Ashish.
 
+## 2026-12-23: lab benchmarks behind the blog posts
+
+* Added `bench/blog/`: `storage_layout.py`, `clickhouse_layout.py` and `decode_once.py`, a README, and the result files from the run quoted in the posts (2-core cloud VM, 23 December 2026). The posts' "Reproduce it" commands point at these paths on `main`.
+* Synthetic data only (`cvsynth`, dataset scenario `fleet-4w-city`, seeds 2027 to 2031). No package code changed and no package dependency added. Running the scripts needs polars, pyarrow, numpy and chdb (Apache 2.0), installed by the reader with pip.
+* Tested: all three scripts re-run from this branch with the commands in the README. Sizes, row counts and rows read match `results/`; times vary a little from run to run. Ruff, format and header checks pass.
+* Next: Ashish to review and merge. Until then the commands in the published posts fail at the `python bench/blog/...` step.
+
 ## 2026-12-22: severity filtering (issue #9)
 
 * Added `--min-severity` to `cvlog findings` and `cvlog report`, preserving the default and applying the existing severity order to all findings outputs. Added synthetic regression tests and updated CLI reference and usage docs.
